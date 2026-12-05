@@ -2,43 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Animated ASCII Christmas Tree — 2026 Preview</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Animated ASCII Christmas Tree — 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --term-bg: #090d16;
-      --term-border: #1e293b;
+    * {
+      box-sizing: border-box;
     }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #05080f;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 55%),
-        radial-gradient(circle at 85% 90%, rgba(234, 179, 8, 0.06) 0%, transparent 45%);
-      color: #e2e8f0;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      color: #e4e4e7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .terminal-font {
-      font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-variant-ligatures: none;
     }
 
-    /* Subtle CRT scanline & vignette overlay */
-    .crt-overlay {
-      background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%,
-        rgba(0, 0, 0, 0.22) 50%
+    /* Subtle CRT scanline texture over pure black terminal canvas */
+    .scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.16) 3px,
+        rgba(0, 0, 0, 0.16) 4px
       );
-      background-size: 100% 4px;
-      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
     }
 
-    /* Custom range slider styling */
+    /* Sleek dark range sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -47,316 +51,289 @@
     }
 
     input[type="range"]::-webkit-slider-runnable-track {
-      height: 6px;
+      height: 4px;
       border-radius: 999px;
-      background: #1e293b;
+      background: #27272a;
     }
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       margin-top: -5px;
-      height: 16px;
-      width: 16px;
+      height: 14px;
+      width: 14px;
       border-radius: 999px;
-      background: #10b981;
-      border: 2px solid #ecfdf5;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
-      transition: transform 0.15s ease, background-color 0.15s ease;
+      background: #22c55e;
+      border: 2px solid #dcfce7;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+      transition: transform 0.12s ease, background-color 0.12s ease;
     }
 
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-      background: #34d399;
+      transform: scale(1.18);
+      background: #4ade80;
     }
 
     input[type="range"]::-moz-range-track {
-      height: 6px;
+      height: 4px;
       border-radius: 999px;
-      background: #1e293b;
+      background: #27272a;
     }
 
     input[type="range"]::-moz-range-thumb {
-      height: 16px;
-      width: 16px;
+      height: 14px;
+      width: 14px;
       border-radius: 999px;
-      background: #10b981;
-      border: 2px solid #ecfdf5;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+      background: #22c55e;
+      border: 2px solid #dcfce7;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 selection:bg-emerald-500/30">
+<body class="h-[100dvh] w-screen overflow-hidden bg-black flex flex-col select-none">
 
-  <main class="w-full max-w-4xl flex flex-col gap-4">
-    <!-- Retro-Modern Terminal Window -->
-    <section class="rounded-2xl border border-slate-800 bg-[#090d16] shadow-2xl shadow-black/80 overflow-hidden">
-      <!-- Terminal Title Bar -->
-      <header class="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800/90">
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-rose-500/90 inline-block"></span>
-          <span class="w-3 h-3 rounded-full bg-amber-400/90 inline-block"></span>
-          <span class="w-3 h-3 rounded-full bg-emerald-500/90 inline-block"></span>
-          <span class="ml-2 text-xs sm:text-sm font-medium text-slate-400 terminal-font truncate">
-            python3 christmas_tree.py --3d --zbuffer
-          </span>
-        </div>
-        <div class="flex items-center gap-3 text-xs text-slate-400 terminal-font">
-          <span id="status-badge" class="inline-flex items-center gap-1.5 text-emerald-400">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>LIVE</span>
-          </span>
-          <span class="hidden sm:inline text-slate-600">|</span>
-          <span class="hidden sm:inline">76×29 ASCII</span>
-        </div>
-      </header>
-
-      <!-- Terminal Viewport Container (Auto-scales font size to prevent line wrapping) -->
-      <div id="viewport-wrapper" class="relative w-full bg-[#090d16] flex items-center justify-center py-3 sm:py-4 px-2 overflow-hidden">
-        <pre
-          id="ascii-screen"
-          aria-label="3D Animated ASCII Christmas Tree"
-          class="terminal-font select-none leading-[1.16] tracking-normal whitespace-pre text-center m-0"
-          style="font-size: 14px;"
-        ></pre>
-        <div class="crt-overlay pointer-events-none absolute inset-0"></div>
-      </div>
-    </section>
-
-    <!-- Interactive Controls Panel -->
-    <section class="rounded-2xl border border-slate-800/90 bg-slate-900/75 backdrop-blur-md p-4 sm:p-5 shadow-xl">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-center">
-
-        <!-- Spin Speed Control -->
-        <div class="md:col-span-4 flex flex-col gap-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
-          <div class="flex items-center justify-between text-xs font-medium">
-            <label for="spin-slider" class="text-slate-300 flex items-center gap-1.5">
-              <span>Spin Speed</span>
-            </label>
-            <span id="spin-value" class="terminal-font text-emerald-400 font-semibold">1.0x</span>
-          </div>
-          <div class="flex items-center gap-2.5 mt-1">
-            <input
-              id="spin-slider"
-              type="range"
-              min="-3.0"
-              max="3.0"
-              step="0.1"
-              value="1.0"
-              class="w-full"
-            />
-          </div>
-          <div class="flex justify-between text-[10px] text-slate-500 terminal-font px-0.5">
-            <span>-3x</span>
-            <span>0 (Stop)</span>
-            <span>+3x</span>
-          </div>
-        </div>
-
-        <!-- Snow Density Control -->
-        <div class="md:col-span-4 flex flex-col gap-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
-          <div class="flex items-center justify-between text-xs font-medium">
-            <label for="snow-slider" class="text-slate-300">Snow Density</label>
-            <span id="snow-value" class="terminal-font text-sky-400 font-semibold">60 flakes</span>
-          </div>
-          <div class="flex items-center gap-2.5 mt-1">
-            <input
-              id="snow-slider"
-              type="range"
-              min="0"
-              max="150"
-              step="5"
-              value="60"
-              class="w-full"
-            />
-          </div>
-          <div class="flex justify-between text-[10px] text-slate-500 terminal-font px-0.5">
-            <span>Clear</span>
-            <span>Flurry</span>
-            <span>Blizzard</span>
-          </div>
-        </div>
-
-        <!-- Color Theme & Action Buttons -->
-        <div class="md:col-span-4 flex flex-col gap-2.5">
-          <div class="flex flex-col gap-1">
-            <label for="theme-select" class="text-xs font-medium text-slate-300">Tree Color Theme</label>
-            <select
-              id="theme-select"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700/90 text-slate-200 text-xs sm:text-sm px-3 py-2 focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
-            >
-              <option value="classic">Classic Pine (Emerald &amp; Gold)</option>
-              <option value="frosted">Frosted Winter (Icy Cyan &amp; Blue)</option>
-              <option value="birch">Snowy Birch (Crisp White &amp; Silver)</option>
-              <option value="royal">Royal Gold (Warm Amber &amp; Ruby)</option>
-              <option value="cyber">Cyber Neon (Electric Magenta &amp; Cyan)</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              id="play-pause-btn"
-              type="button"
-              class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
-            >
-              Pause
-            </button>
-            <button
-              id="replay-greeting-btn"
-              type="button"
-              class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
-            >
-              Replay Greeting
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Footer Hint & Pin Greeting Toggle -->
-      <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <span>Tip: Drag directly left/right on the terminal screen to manually spin the 3D tree.</span>
-        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-300">
-          <input id="pin-greeting-checkbox" type="checkbox" class="rounded accent-emerald-500 w-3.5 h-3.5 cursor-pointer" />
-          <span>Keep greeting pinned</span>
-        </label>
-      </div>
-    </section>
+  <!-- Full-Viewport Pure Black ASCII Terminal Stage -->
+  <main id="stage-container" class="relative flex-1 min-h-0 w-full bg-black flex items-center justify-center overflow-hidden p-1 sm:p-2">
+    <canvas id="ascii-canvas" aria-label="3D Animated ASCII Christmas Tree"></canvas>
+    <div class="scanlines absolute inset-0"></div>
   </main>
+
+  <!-- Compact Sleek Dark Control Bar -->
+  <footer class="shrink-0 w-full bg-zinc-950/95 border-t border-zinc-800/80 backdrop-blur-md px-3 py-2 sm:px-5 sm:py-2.5 z-10">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+
+      <!-- Spin Speed Control -->
+      <div class="flex items-center gap-2.5 flex-1 min-w-[145px] max-w-[230px]">
+        <label for="spin-slider" class="text-[11px] sm:text-xs font-medium text-zinc-400 whitespace-nowrap">Spin</label>
+        <input
+          id="spin-slider"
+          type="range"
+          min="-3.0"
+          max="3.0"
+          step="0.1"
+          value="0.9"
+          class="w-full"
+          aria-label="Spin Speed"
+        />
+        <span id="spin-value" class="mono text-[11px] text-emerald-400 w-10 text-right shrink-0">+0.9x</span>
+      </div>
+
+      <!-- Snow Density Control -->
+      <div class="flex items-center gap-2.5 flex-1 min-w-[145px] max-w-[230px]">
+        <label for="snow-slider" class="text-[11px] sm:text-xs font-medium text-zinc-400 whitespace-nowrap">Snow</label>
+        <input
+          id="snow-slider"
+          type="range"
+          min="0"
+          max="150"
+          step="5"
+          value="95"
+          class="w-full"
+          aria-label="Snow Density"
+        />
+        <span id="snow-value" class="mono text-[11px] text-sky-400 w-8 text-right shrink-0">95</span>
+      </div>
+
+      <!-- Theme Selector -->
+      <div class="flex items-center gap-2">
+        <label for="theme-select" class="text-[11px] sm:text-xs font-medium text-zinc-400 hidden sm:inline">Theme</label>
+        <select
+          id="theme-select"
+          aria-label="Tree Color Theme"
+          class="rounded-lg bg-zinc-900 border border-zinc-700/80 text-zinc-200 text-xs px-2.5 py-1.5 min-h-[34px] focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+        >
+          <option value="classic">Classic Pine</option>
+          <option value="frosted">Frosted Winter</option>
+          <option value="royal">Golden Royal</option>
+          <option value="sakura">Rose Sakura</option>
+          <option value="cyber">Neon Cyber</option>
+        </select>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 ml-auto sm:ml-0">
+        <button
+          id="pause-btn"
+          type="button"
+          class="px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+        >
+          Pause
+        </button>
+        <button
+          id="replay-btn"
+          type="button"
+          class="px-3 py-1.5 min-h-[34px] rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+        >
+          Replay Animation
+        </button>
+      </div>
+
+    </div>
+  </footer>
 
   <script>
     (function () {
       "use strict";
 
       // =========================================================================
-      // 1. CANVAS & 3D PROJECTION CONSTANTS (Faithful to Python Engine)
+      // 1. TERMINAL GRID, CAMERA & TIMELINE CONSTANTS
       // =========================================================================
-      const WIDTH = 76;
-      const HEIGHT = 26;
-      const BANNER_ROWS = 3;
-      const TOTAL_ROWS = HEIGHT + BANNER_ROWS;
+      const COLS = 116;
+      const ROWS = 58;
+      const GRID_SIZE = COLS * ROWS;
 
-      const CAM_Z = 4.4;
-      const FOV = 31.0;
-      const ASPECT = 2.0; // Compensates for monospace glyph height-to-width ratio
-      const BASE_SPIN_RATE = 0.065; // Radians per 20fps tick
+      // Taller 3D tree world coordinates (Y points UP)
+      // Total foliage height = 3.24 units vs base diameter ~2.08 (~28% taller silhouette)
+      const FLOOR_Y = -1.56;
+      const TREE_BOT_Y = -1.32;
+      const TREE_TOP_Y = 1.92;
+      const TREE_HEIGHT = TREE_TOP_Y - TREE_BOT_Y; // 3.24 units
+      const STAR_Y = 2.07;
+
+      // Perspective camera framing tuned for 116x58 grid with headroom for star & banner
+      const CAM_Z = 5.65;
+      const FOV_Y = 63.0;
+      const CENTER_ROW = 30.8;
+
+      // Exact staged animation timeline (in seconds)
+      const T_GROW_END = 3.4;       // Phase 1: Bottom-up growth (0.0s -> 3.4s)
+      const T_DECOR_START = 3.4;    // Phase 2: Gifts, garland & ornaments (3.4s -> 5.4s)
+      const T_DECOR_END = 5.4;
+      const T_STAR_START = 5.4;     // Phase 3: Star flash burst (5.4s -> 6.4s, then pulse)
+      const T_MSG_START = 6.4;      // Phase 4: Finale message typewriter (6.4s+)
+
+      const MESSAGE_TEXT = "M E R R Y   C H R I S T M A S   2 0 2 6";
+      const MESSAGE_ROW = 53;
+
+      const BASE_ANGULAR_SPEED = 0.72; // radians/sec at 1.0x spin
 
       // =========================================================================
-      // 2. COLOR THEMES & PALETTES
+      // 2. COLOR THEMES (5 Distinct Palettes)
       // =========================================================================
       const THEMES = {
         classic: {
-          foliageBright: "#4ade80",
-          foliageMid: "#22c55e",
-          foliageDark: "#15803d",
+          name: "Classic Pine",
+          foliage: ["#0b421f", "#14532d", "#15803d", "#22c55e", "#4ade80", "#86efac"],
+          growEdge: "#bbf7d0",
+          trunkFront: "#b45309",
+          trunkBack: "#5c2808",
           garland: "#facc15",
-          garlandShimmer: "#ffffff",
-          ornaments: ["#f87171", "#facc15", "#22d3ee", "#e879f9", "#60a5fa"],
-          trunkFront: "#d97706",
-          trunkBack: "#78350f",
+          garlandBright: "#fef9c3",
+          ornaments: ["#ff3b5c", "#ffd700", "#22d3ee", "#f472b6", "#ffffff", "#fb923c"],
+          giftLeftBox: ["#1d4ed8", "#2563eb", "#0284c7", "#38bdf8"],
+          giftLeftRibbon: "#f8fafc",
+          giftRightBox: ["#b91c1c", "#dc2626", "#ef4444", "#fb7185"],
+          giftRightRibbon: "#facc15",
           starCore: "#ffffff",
-          starGlow: "#facc15",
-          starRay: "#fde047",
-          bannerA: "#f87171",
-          bannerB: "#4ade80",
-          bannerAccent: "#facc15",
-          gifts: [
-            ["#ef4444", "#facc15"],
-            ["#3b82f6", "#f8fafc"],
-            ["#d946ef", "#fde047"],
-            ["#06b6d4", "#f87171"],
-          ],
+          starMid: "#fde047",
+          starOuter: "#eab308",
+          starRay: "#fef08a",
+          bannerMain: "#f8fafc",
+          bannerAltA: "#f87171",
+          bannerAltB: "#4ade80",
+          bannerYear: "#fde047",
         },
         frosted: {
-          foliageBright: "#67e8f9",
-          foliageMid: "#22d3ee",
-          foliageDark: "#0284c7",
-          garland: "#e0f2fe",
-          garlandShimmer: "#ffffff",
-          ornaments: ["#38bdf8", "#818cf8", "#f472b6", "#e0f2fe", "#2dd4bf"],
+          name: "Frosted Winter",
+          foliage: ["#0c2d48", "#075985", "#0284c7", "#0ea5e9", "#38bdf8", "#bae6fd"],
+          growEdge: "#e0f2fe",
           trunkFront: "#94a3b8",
           trunkBack: "#475569",
+          garland: "#e0f2fe",
+          garlandBright: "#ffffff",
+          ornaments: ["#38bdf8", "#818cf8", "#f472b6", "#ffffff", "#2dd4bf", "#fde047"],
+          giftLeftBox: ["#1e40af", "#2563eb", "#0284c7", "#38bdf8"],
+          giftLeftRibbon: "#ffffff",
+          giftRightBox: ["#be123c", "#e11d48", "#f43f5e", "#fb7185"],
+          giftRightRibbon: "#fde047",
           starCore: "#ffffff",
-          starGlow: "#7dd3fc",
-          starRay: "#bae6fd",
-          bannerA: "#38bdf8",
-          bannerB: "#e0f2fe",
-          bannerAccent: "#818cf8",
-          gifts: [
-            ["#0284c7", "#e0f2fe"],
-            ["#6366f1", "#7dd3fc"],
-            ["#0ea5e9", "#f472b6"],
-            ["#38bdf8", "#ffffff"],
-          ],
-        },
-        birch: {
-          foliageBright: "#ffffff",
-          foliageMid: "#cbd5e1",
-          foliageDark: "#64748b",
-          garland: "#fbbf24",
-          garlandShimmer: "#ffffff",
-          ornaments: ["#fb7185", "#fbbf24", "#38bdf8", "#a78bfa", "#34d399"],
-          trunkFront: "#e2e8f0",
-          trunkBack: "#64748b",
-          starCore: "#ffffff",
-          starGlow: "#fde047",
-          starRay: "#fef08a",
-          bannerA: "#f8fafc",
-          bannerB: "#94a3b8",
-          bannerAccent: "#fbbf24",
-          gifts: [
-            ["#e2e8f0", "#ef4444"],
-            ["#94a3b8", "#fbbf24"],
-            ["#cbd5e1", "#38bdf8"],
-            ["#f8fafc", "#10b981"],
-          ],
+          starMid: "#7dd3fc",
+          starOuter: "#38bdf8",
+          starRay: "#e0f2fe",
+          bannerMain: "#f0f9ff",
+          bannerAltA: "#7dd3fc",
+          bannerAltB: "#e0f2fe",
+          bannerYear: "#fde047",
         },
         royal: {
-          foliageBright: "#fde047",
-          foliageMid: "#eab308",
-          foliageDark: "#a16207",
-          garland: "#fb7185",
-          garlandShimmer: "#ffffff",
-          ornaments: ["#f43f5e", "#ffffff", "#38bdf8", "#fb923c", "#a855f7"],
-          trunkFront: "#b45309",
+          name: "Golden Royal",
+          foliage: ["#422006", "#713f12", "#a16207", "#ca8a04", "#eab308", "#fde047"],
+          growEdge: "#fef9c3",
+          trunkFront: "#92400e",
           trunkBack: "#451a03",
+          garland: "#fb7185",
+          garlandBright: "#ffe4e6",
+          ornaments: ["#f43f5e", "#ffffff", "#38bdf8", "#4ade80", "#fb923c", "#c084fc"],
+          giftLeftBox: ["#1d4ed8", "#1e40af", "#0369a1", "#38bdf8"],
+          giftLeftRibbon: "#f8fafc",
+          giftRightBox: ["#991b1b", "#dc2626", "#e11d48", "#fb7185"],
+          giftRightRibbon: "#fde047",
           starCore: "#ffffff",
-          starGlow: "#fb7185",
-          starRay: "#fda4af",
-          bannerA: "#fbbf24",
-          bannerB: "#fb7185",
-          bannerAccent: "#ffffff",
-          gifts: [
-            ["#e11d48", "#fde047"],
-            ["#d97706", "#ffffff"],
-            ["#9333ea", "#fde047"],
-            ["#be123c", "#38bdf8"],
-          ],
+          starMid: "#fde047",
+          starOuter: "#f59e0b",
+          starRay: "#fef3c7",
+          bannerMain: "#fef9c3",
+          bannerAltA: "#fbbf24",
+          bannerAltB: "#fb7185",
+          bannerYear: "#ffffff",
+        },
+        sakura: {
+          name: "Rose Sakura",
+          foliage: ["#500724", "#831843", "#be185d", "#ec4899", "#f472b6", "#fbcfe8"],
+          growEdge: "#fce7f3",
+          trunkFront: "#a16207",
+          trunkBack: "#451a03",
+          garland: "#fde047",
+          garlandBright: "#ffffff",
+          ornaments: ["#ffffff", "#fde047", "#38bdf8", "#fb7185", "#c084fc", "#fb923c"],
+          giftLeftBox: ["#1d4ed8", "#2563eb", "#0284c7", "#38bdf8"],
+          giftLeftRibbon: "#ffffff",
+          giftRightBox: ["#be123c", "#e11d48", "#fb7185", "#fda4af"],
+          giftRightRibbon: "#fde047",
+          starCore: "#ffffff",
+          starMid: "#fbcfe8",
+          starOuter: "#f472b6",
+          starRay: "#fef08a",
+          bannerMain: "#fdf2f8",
+          bannerAltA: "#f472b6",
+          bannerAltB: "#fbcfe8",
+          bannerYear: "#fde047",
         },
         cyber: {
-          foliageBright: "#f472b6",
-          foliageMid: "#c084fc",
-          foliageDark: "#6b21a8",
-          garland: "#22d3ee",
-          garlandShimmer: "#ffffff",
-          ornaments: ["#22d3ee", "#facc15", "#4ade80", "#fb7185", "#38bdf8"],
-          trunkFront: "#38bdf8",
+          name: "Neon Cyber",
+          foliage: ["#2e1065", "#4c1d95", "#6d28d9", "#9333ea", "#c084fc", "#f472b6"],
+          growEdge: "#67e8f9",
+          trunkFront: "#0284c7",
           trunkBack: "#1e3a8a",
+          garland: "#22d3ee",
+          garlandBright: "#ecfeff",
+          ornaments: ["#22d3ee", "#facc15", "#4ade80", "#ff3b5c", "#ffffff", "#fb923c"],
+          giftLeftBox: ["#0369a1", "#0284c7", "#06b6d4", "#22d3ee"],
+          giftLeftRibbon: "#ffffff",
+          giftRightBox: ["#be123c", "#e11d48", "#f43f5e", "#ff3b5c"],
+          giftRightRibbon: "#facc15",
           starCore: "#ffffff",
-          starGlow: "#22d3ee",
-          starRay: "#67e8f9",
-          bannerA: "#f472b6",
-          bannerB: "#22d3ee",
-          bannerAccent: "#facc15",
-          gifts: [
-            ["#db2777", "#22d3ee"],
-            ["#7c3aed", "#facc15"],
-            ["#0891b2", "#f472b6"],
-            ["#4f46e5", "#4ade80"],
-          ],
+          starMid: "#22d3ee",
+          starOuter: "#f472b6",
+          starRay: "#fde047",
+          bannerMain: "#f8fafc",
+          bannerAltA: "#22d3ee",
+          bannerAltB: "#f472b6",
+          bannerYear: "#facc15",
         },
       };
 
-      // Deterministic PRNG (Mulberry32) so tree geometry matches cleanly every load
+      // Deterministic PRNG (Mulberry32) for balanced, repeatable 3D tree geometry
       function createRng(seed) {
         let a = seed >>> 0;
         return function () {
@@ -368,512 +345,882 @@
         };
       }
 
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : v > hi ? hi : v;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
       // =========================================================================
-      // 3. BUILD 3D TREE GEOMETRY (Foliage, Garland, Ornaments, Trunk, Gifts)
+      // 3. BUILD HIGH-DENSITY TALLER 3D TREE GEOMETRY (~4,500+ FOLIAGE POINTS)
       // =========================================================================
-      function buildTreeGeometry() {
-        const rng = createRng(2026);
-        const points = [];
-        const layers = 5;
+      function getTierOuterRadius(t, angle) {
+        // 7 lush scalloped pine tiers along height fraction t (0 = bottom, 1 = apex)
+        const tiers = 7;
+        const scaled = t * tiers;
+        const tierIdx = Math.floor(scaled);
+        const tierPhase = scaled - tierIdx; // 0 at bottom of tier, 1 at top of tier
+
+        // Graceful tall conical taper
+        const baseR = 1.06 * Math.pow(Math.max(0, 1 - t), 0.92) + 0.025;
+        // Scalloped pine bough skirt flare
+        const tierFlare = 1.09 - 0.34 * Math.pow(tierPhase, 0.85);
+        // Organic radial bough lobes
+        const lobes = 6 + Math.floor((1 - t) * 5);
+        const lobeWave = 1.0 + 0.075 * Math.sin(angle * lobes + tierIdx * 1.45);
+
+        return {
+          maxR: baseR * tierFlare * lobeWave,
+          tierPhase: tierPhase,
+        };
+      }
+
+      function buildSceneGeometry() {
+        const rng = createRng(20261225);
         const TAU = Math.PI * 2;
 
-        // 1. Layered pine foliage (tiered 3D cone with golden-angle spiral)
-        const foliageChars = ["*", "^", "&", "%", "+"];
-        for (let i = 0; i < 740; i++) {
-          const t = i / 740.0;
-          const y = -1.05 + t * 1.80;
-          const tierPos = (t * layers) % 1.0;
-          const baseR = 0.08 + t * 0.92;
-          const tierFlare = 0.72 + 0.34 * tierPos;
-          const maxR = baseR * tierFlare;
-
-          const angle = i * 2.39996 + (rng() * 0.3 - 0.15);
-          const r = maxR * (0.82 + rng() * 0.18);
-
-          points.push({
-            type: "foliage",
-            x: r * Math.cos(angle),
-            y: y,
-            z: r * Math.sin(angle),
-            char: foliageChars[Math.floor(rng() * foliageChars.length)],
-            phase: rng() * TAU,
-          });
-        }
-
-        // 2. Spiraling golden garland ribbon (4.5 wraps)
-        const garlandSteps = 155;
-        for (let i = 0; i < garlandSteps; i++) {
-          const t = i / garlandSteps;
-          const y = -0.92 + t * 1.62;
-          const tierPos = (t * layers) % 1.0;
-          const r = (0.08 + t * 0.92) * (0.72 + 0.34 * tierPos) + 0.042;
-          const angle = t * TAU * 4.5;
-
-          points.push({
-            type: "garland",
-            x: r * Math.cos(angle),
-            y: y,
-            z: r * Math.sin(angle),
-            char: "~",
-            phase: i * 0.2,
-          });
-        }
-
-        // 3. 42 Twinkling ornaments on outer branches
-        const ornamentChars = ["o", "O", "@"];
-        for (let i = 0; i < 42; i++) {
-          const t = 0.12 + (i / 42.0) * 0.84;
-          const y = -1.05 + t * 1.80;
-          const tierPos = (t * layers) % 1.0;
-          const r = (0.08 + t * 0.92) * (0.72 + 0.34 * tierPos) + 0.052;
-          const angle = i * 1.75 + (rng() * 0.4 - 0.2);
-
-          points.push({
-            type: "ornament",
-            x: r * Math.cos(angle),
-            y: y,
-            z: r * Math.sin(angle),
-            char: ornamentChars[Math.floor(rng() * ornamentChars.length)],
-            colorIndex: i % 5,
-            phase: rng() * TAU,
-          });
-        }
-
-        // 4. Cylindrical tree trunk
-        for (let yStep = 0; yStep < 10; yStep++) {
-          const y = 0.74 + (yStep / 9.0) * 0.38;
-          for (let aStep = 0; aStep < 18; aStep++) {
-            const angle = (aStep / 18.0) * TAU;
-            const r = 0.16;
-            points.push({
-              type: "trunk",
+        // 1. Cylindrical Trunk (grows first at the very bottom)
+        const trunkPoints = [];
+        const trunkChars = ["|", "#", "H", ":"];
+        const trunkRows = 14;
+        const trunkCols = 22;
+        for (let yi = 0; yi < trunkRows; yi++) {
+          const frac = yi / (trunkRows - 1);
+          const y = FLOOR_Y + frac * 0.38;
+          const r = 0.165 - frac * 0.02;
+          for (let ai = 0; ai < trunkCols; ai++) {
+            const angle = (ai / trunkCols) * TAU + (yi % 2) * 0.12;
+            trunkPoints.push({
               x: r * Math.cos(angle),
               y: y,
               z: r * Math.sin(angle),
-              char: "|",
-              phase: 0,
+              char: trunkChars[(yi + ai) % trunkChars.length],
+              growNorm: frac * 0.09, // Appears immediately at start of Phase 1
             });
           }
         }
 
-        // 5. Four 3D gift boxes around the base with ribbons
+        // 2. Dense 7-Tier Scalloped Pine Foliage (4,520 3D points)
+        const foliagePoints = [];
+        const foliageChars = ["#", "%", "W", "&", "*", "^", "+", "x", "v", "w", "@", "o"];
+        const FOLIAGE_COUNT = 4520;
+        const GOLDEN_ANGLE = 2.399963229728653;
+
+        for (let i = 0; i < FOLIAGE_COUNT; i++) {
+          // Area-proportional distribution so wide lower boughs stay lush and apex stays crisp
+          const u = (i + rng() * 0.6) / FOLIAGE_COUNT;
+          const t = 1.0 - Math.sqrt(Math.max(0.0001, 1.0 - u * 0.994));
+          const angle = i * GOLDEN_ANGLE + (rng() - 0.5) * 0.22;
+
+          const { maxR, tierPhase } = getTierOuterRadius(t, angle);
+
+          // Majority on lush outer shell, ~18% inner volume for solid 3D feel
+          const shellBias = rng() < 0.82
+            ? 0.76 + 0.24 * Math.pow(rng(), 0.52)
+            : 0.42 + 0.34 * rng();
+          const r = maxR * shellBias;
+
+          // Subtle pine bough droop near outer tips
+          const droop = 0.055 * shellBias * (1.0 - tierPhase) * (1.0 - t * 0.5);
+          const y = TREE_BOT_Y + t * TREE_HEIGHT - droop;
+
+          // Choose rich ASCII glyph weighted by radial depth
+          const charIdx = Math.floor(rng() * foliageChars.length);
+          const growNorm = 0.04 + clamp((y - TREE_BOT_Y) / TREE_HEIGHT, 0, 1) * 0.96;
+
+          foliagePoints.push({
+            x: r * Math.cos(angle),
+            y: y,
+            z: r * Math.sin(angle),
+            rNorm: shellBias,
+            char: foliageChars[charIdx],
+            growNorm: growNorm,
+          });
+        }
+
+        // 3. Spiraling Golden Garland (6.5 graceful wraps up the taller tree)
+        const garlandPoints = [];
+        const garlandChars = ["~", "=", "-", "*", "@"];
+        const GARLAND_STEPS = 380;
+        for (let i = 0; i < GARLAND_STEPS; i++) {
+          const frac = i / (GARLAND_STEPS - 1);
+          const t = 0.025 + frac * 0.91;
+          const angle = frac * TAU * 6.5;
+          const { maxR } = getTierOuterRadius(t, angle);
+          const r = maxR + 0.032;
+          const y = TREE_BOT_Y + t * TREE_HEIGHT - 0.015 * Math.sin(frac * TAU * 13);
+
+          garlandPoints.push({
+            x: r * Math.cos(angle),
+            y: y,
+            z: r * Math.sin(angle),
+            char: garlandChars[i % garlandChars.length],
+            phase: i * 0.22,
+            revealT: T_DECOR_START + 0.1 + frac * 1.35, // Spirals up during Phase 2
+          });
+        }
+
+        // 4. 192 Twinkling Multicolored Ornaments
+        const ornamentPoints = [];
+        const ornamentChars = ["O", "o", "@", "0", "*"];
+        const ORNAMENT_COUNT = 192;
+        for (let i = 0; i < ORNAMENT_COUNT; i++) {
+          const u = (i + 0.35 + rng() * 0.3) / ORNAMENT_COUNT;
+          const t = 0.03 + (1.0 - Math.sqrt(Math.max(0.001, 1.0 - u * 0.96))) * 0.92;
+          const angle = i * GOLDEN_ANGLE * 1.37 + (rng() - 0.5) * 0.35;
+          const { maxR } = getTierOuterRadius(t, angle);
+          const r = maxR + 0.042;
+          const y = TREE_BOT_Y + t * TREE_HEIGHT;
+
+          // Progressive cascade bottom-to-top with subtle organic scatter during Phase 2
+          const revealT = T_DECOR_START + 0.25 + t * 1.45 + rng() * 0.25;
+
+          ornamentPoints.push({
+            x: r * Math.cos(angle),
+            y: y,
+            z: r * Math.sin(angle),
+            char: ornamentChars[Math.floor(rng() * ornamentChars.length)],
+            colorIdx: i % 6,
+            phase: rng() * TAU,
+            speed: 2.6 + rng() * 2.4,
+            revealT: revealT,
+          });
+        }
+
+        // 5. 3D Gift Boxes Around Base
+        // Left side (x < 0): Royal-blue / cyan boxes with white ribbons
+        // Right side (x > 0): Red / coral boxes with gold ribbons
+        const giftPoints = [];
         const giftSpecs = [
-          [0.55, 0.35, 0.26, 0.22, 0.26, 0],
-          [-0.58, 0.28, 0.24, 0.26, 0.24, 1],
-          [0.28, -0.58, 0.28, 0.20, 0.24, 2],
-          [-0.32, -0.55, 0.22, 0.24, 0.22, 3],
+          // side, cx, cz, w, h, d, rotY, revealStart
+          { side: "left",  cx: -0.70, cz:  0.28, w: 0.42, h: 0.36, d: 0.38, rot:  0.28, revealT: T_DECOR_START + 0.00 },
+          { side: "left",  cx: -0.52, cz: -0.34, w: 0.34, h: 0.29, d: 0.34, rot: -0.38, revealT: T_DECOR_START + 0.22 },
+          { side: "right", cx:  0.68, cz:  0.28, w: 0.44, h: 0.34, d: 0.38, rot: -0.24, revealT: T_DECOR_START + 0.12 },
+          { side: "right", cx:  0.52, cz: -0.34, w: 0.34, h: 0.31, d: 0.34, rot:  0.42, revealT: T_DECOR_START + 0.34 },
         ];
-        const floorY = 1.15;
 
-        for (const [gx, gz, w, h, d, styleIdx] of giftSpecs) {
-          const steps = 6;
-          for (let uI = 0; uI <= steps; uI++) {
-            const u = uI / steps - 0.5;
-            for (let vI = 0; vI <= steps; vI++) {
-              const v = vI / steps - 0.5;
-              const isRibU = Math.abs(u) < 0.12;
-              const isRibV = Math.abs(v) < 0.12;
+        const boxChars = ["#", "%", "X", "#"];
+        for (const box of giftSpecs) {
+          const cosR = Math.cos(box.rot);
+          const sinR = Math.sin(box.rot);
+          const steps = 9;
 
-              // Top face
-              points.push({
-                type: "gift",
-                x: gx + u * w,
-                y: floorY - h,
-                z: gz + v * d,
-                char: isRibU && isRibV ? "+" : isRibV ? "-" : isRibU ? "|" : "#",
-                isRibbon: isRibU || isRibV,
-                styleIdx: styleIdx,
-              });
+          function pushBoxPoint(lx, ly, lz, isRibbon, ch, shadeIdx) {
+            const wx = box.cx + lx * cosR - lz * sinR;
+            const wz = box.cz + lx * sinR + lz * cosR;
+            giftPoints.push({
+              x: wx,
+              y: FLOOR_Y + ly,
+              z: wz,
+              baseY: FLOOR_Y,
+              localY: ly,
+              side: box.side,
+              isRibbon: isRibbon,
+              char: ch,
+              shadeIdx: shadeIdx,
+              revealT: box.revealT,
+            });
+          }
 
-              // Front & back faces
-              for (const side of [-0.5, 0.5]) {
-                points.push({
-                  type: "gift",
-                  x: gx + u * w,
-                  y: floorY - (v + 0.5) * h,
-                  z: gz + side * d,
-                  char: isRibU && isRibV ? "+" : isRibU ? "|" : isRibV ? "-" : "#",
-                  isRibbon: isRibU || isRibV,
-                  styleIdx: styleIdx,
-                });
+          for (let ui = 0; ui <= steps; ui++) {
+            const u = ui / steps - 0.5;
+            for (let vi = 0; vi <= steps; vi++) {
+              const v = vi / steps - 0.5;
+              const ribU = Math.abs(u) < 0.11;
+              const ribV = Math.abs(v) < 0.11;
+              const fillChar = boxChars[(ui + vi) % boxChars.length];
+
+              // Top face (brightest)
+              pushBoxPoint(
+                u * box.w,
+                box.h,
+                v * box.d,
+                ribU || ribV,
+                ribU && ribV ? "+" : ribV ? "=" : ribU ? "|" : fillChar,
+                3
+              );
+
+              // Front & Back faces
+              for (const s of [-0.5, 0.5]) {
+                const ly = (v + 0.5) * box.h;
+                pushBoxPoint(
+                  u * box.w,
+                  ly,
+                  s * box.d,
+                  ribU || Math.abs(v) < 0.10,
+                  ribU && Math.abs(v) < 0.10 ? "+" : ribU ? "|" : Math.abs(v) < 0.10 ? "=" : fillChar,
+                  s > 0 ? 2 : 1
+                );
               }
 
-              // Left & right faces
-              for (const side of [-0.5, 0.5]) {
-                points.push({
-                  type: "gift",
-                  x: gx + side * w,
-                  y: floorY - (v + 0.5) * h,
-                  z: gz + u * d,
-                  char: isRibU && isRibV ? "+" : isRibU ? "|" : isRibV ? "-" : "#",
-                  isRibbon: isRibU || isRibV,
-                  styleIdx: styleIdx,
-                });
+              // Left & Right faces
+              for (const s of [-0.5, 0.5]) {
+                const ly = (v + 0.5) * box.h;
+                pushBoxPoint(
+                  s * box.w,
+                  ly,
+                  u * box.d,
+                  ribU || Math.abs(v) < 0.10,
+                  ribU && Math.abs(v) < 0.10 ? "+" : ribU ? "|" : Math.abs(v) < 0.10 ? "=" : fillChar,
+                  s > 0 ? 1 : 0
+                );
+              }
+            }
+          }
+
+          // Festive ASCII ribbon bow on top center of each gift
+          const bowOffsets = [
+            [-0.08, 0.05, 0, "("],
+            [0.08, 0.05, 0, ")"],
+            [0, 0.06, 0, "*"],
+            [0, 0.05, -0.07, "~"],
+            [0, 0.05, 0.07, "~"],
+          ];
+          for (const [bx, by, bz, bch] of bowOffsets) {
+            pushBoxPoint(bx, box.h + by, bz, true, bch, 3);
+          }
+        }
+
+        return {
+          trunkPoints,
+          foliagePoints,
+          garlandPoints,
+          ornamentPoints,
+          giftPoints,
+          totalPoints: trunkPoints.length + foliagePoints.length + garlandPoints.length + ornamentPoints.length + giftPoints.length,
+        };
+      }
+
+      // =========================================================================
+      // 4. CONTINUOUS FALLING SNOW SYSTEM (Foreground & Background Layers)
+      // =========================================================================
+      const snowFlakes = [];
+      const snowBgChars = [".", "'", "*", "+"];
+      const snowFgChars = ["*", "+", ".", "'"];
+
+      function createFlake(randomY) {
+        const fg = Math.random() < 0.30;
+        return {
+          x: Math.random() * COLS,
+          y: randomY ? Math.random() * ROWS : -Math.random() * 2,
+          speed: fg ? 5.2 + Math.random() * 4.5 : 2.6 + Math.random() * 3.0,
+          driftFreq: 0.7 + Math.random() * 1.1,
+          driftAmp: fg ? 2.4 + Math.random() * 2.2 : 1.1 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2,
+          char: fg
+            ? snowFgChars[Math.floor(Math.random() * snowFgChars.length)]
+            : snowBgChars[Math.floor(Math.random() * snowBgChars.length)],
+          foreground: fg,
+          brightness: fg ? 0.78 + Math.random() * 0.22 : 0.22 + Math.random() * 0.28,
+        };
+      }
+
+      function syncSnowCount(target) {
+        while (snowFlakes.length < target) {
+          snowFlakes.push(createFlake(true));
+        }
+        if (snowFlakes.length > target) {
+          snowFlakes.length = target;
+        }
+      }
+
+      function updateSnow(dt, globalTime) {
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const f = snowFlakes[i];
+          f.y += f.speed * dt;
+          f.x += Math.sin(globalTime * f.driftFreq + f.phase) * f.driftAmp * dt;
+          if (f.y >= ROWS) {
+            f.y = 0;
+            f.x = Math.random() * COLS;
+          }
+          if (f.x < 0) f.x += COLS;
+          if (f.x >= COLS) f.x -= COLS;
+        }
+      }
+
+      // Subtle starry background dust & snowy floor horizon dots for terminal depth
+      function buildAmbientHorizon() {
+        const rng = createRng(777);
+        const dots = [];
+        for (let y = 44; y < ROWS; y++) {
+          const density = (y - 43) / (ROWS - 43);
+          for (let x = 0; x < COLS; x++) {
+            if (rng() < 0.08 + density * 0.14) {
+              dots.push({
+                idx: y * COLS + x,
+                char: rng() < 0.75 ? "." : "-",
+                alpha: 0.08 + density * 0.14,
+              });
+            }
+          }
+        }
+        return dots;
+      }
+
+      // =========================================================================
+      // 5. FAST CANVAS MONOSPACE RENDERER & Z-BUFFER
+      // =========================================================================
+      const canvas = document.getElementById("ascii-canvas");
+      const stageContainer = document.getElementById("stage-container");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      // Pre-allocated flat frame buffers (zero GC per frame)
+      const charBuf = new Array(GRID_SIZE);
+      const colorBuf = new Array(GRID_SIZE);
+      const glowBuf = new Uint8Array(GRID_SIZE); // 0 = normal, 1 = soft glow, 2 = bright star/flash glow
+      const zBuf = new Float32Array(GRID_SIZE);
+
+      const layout = {
+        fontSize: 13,
+        cellW: 7.8,
+        cellH: 13,
+        charAspect: 1.66, // cellH / cellW so 3D proportions never distort
+        dpr: 1,
+        widthPx: 900,
+        heightPx: 750,
+      };
+
+      function resizeCanvas() {
+        try {
+          const rect = stageContainer.getBoundingClientRect();
+          const availW = Math.max(240, rect.width - 8);
+          const availH = Math.max(240, rect.height - 8);
+
+          // Probe true monospace aspect ratio at 20px
+          ctx.font = '600 20px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+          const measuredW20 = ctx.measureText("M").width || 12;
+          const widthRatio = measuredW20 / 20; // ~0.60
+          const lineHeightRatio = 1.06;
+
+          const maxFontByW = availW / (COLS * widthRatio);
+          const maxFontByH = availH / (ROWS * lineHeightRatio);
+          const fontSize = clamp(Math.min(maxFontByW, maxFontByH), 6.0, 22.0);
+
+          ctx.font = `600 ${fontSize.toFixed(2)}px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace`;
+          const cellW = ctx.measureText("M").width || fontSize * 0.6;
+          const cellH = fontSize * lineHeightRatio;
+
+          const cssW = Math.floor(COLS * cellW);
+          const cssH = Math.floor(ROWS * cellH);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          layout.fontSize = fontSize;
+          layout.cellW = cellW;
+          layout.cellH = cellH;
+          layout.charAspect = cellH / cellW;
+          layout.dpr = dpr;
+          layout.widthPx = cssW;
+          layout.heightPx = cssH;
+
+          canvas.style.width = `${cssW}px`;
+          canvas.style.height = `${cssH}px`;
+          canvas.width = Math.max(1, Math.round(cssW * dpr));
+          canvas.height = Math.max(1, Math.round(cssH * dpr));
+        } catch (err) {
+          // Graceful fallback if viewport isn't ready
+        }
+      }
+
+      // Project 3D world point (x, y UP, z towards camera) to (col, row, depth)
+      function project(x, y, z) {
+        const depth = CAM_Z - z;
+        if (depth <= 0.3) return null;
+        const scaleY = FOV_Y / depth;
+        const scaleX = scaleY * layout.charAspect;
+        const col = Math.round(COLS * 0.5 + x * scaleX);
+        const row = Math.round(CENTER_ROW - y * scaleY);
+        if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return null;
+        return { col, row, depth };
+      }
+
+      function plotCell(col, row, depth, ch, color, glow) {
+        if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+        const idx = row * COLS + col;
+        if (depth < zBuf[idx]) {
+          zBuf[idx] = depth;
+          charBuf[idx] = ch;
+          colorBuf[idx] = color;
+          glowBuf[idx] = glow || 0;
+        }
+      }
+
+      function forcePlot(col, row, ch, color, glow) {
+        if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+        const idx = row * COLS + col;
+        charBuf[idx] = ch;
+        colorBuf[idx] = color;
+        glowBuf[idx] = glow || 0;
+        zBuf[idx] = -999;
+      }
+
+      // =========================================================================
+      // 6. MULTI-ROW GLOWING ASCII STAR WITH FLASH BURST (Phase 3: t = 5.4s+)
+      // =========================================================================
+      function drawStarTopper(animTime, theme) {
+        if (animTime < T_STAR_START) return;
+
+        const proj = project(0, STAR_Y, 0);
+        if (!proj) return;
+        const cx = proj.col;
+        const cy = proj.row;
+        const dtStar = animTime - T_STAR_START;
+
+        // Flash burst formula: bright ignition over 1.0s settling into gentle pulse
+        const flash = Math.pow(clamp(1.0 - dtStar / 1.05, 0, 1), 2);
+        const settle = smoothstep(0, 0.25, dtStar);
+        const pulse = 0.5 + 0.5 * Math.sin(dtStar * 3.8);
+
+        // 1. Radiating flash burst & gentle pulsing glow rays
+        const rayReach = Math.round(2 + flash * 6.5 + pulse * 1.4);
+        for (let r = 2; r <= rayReach; r++) {
+          const fade = 1 - r / (rayReach + 1);
+          const col = flash > 0.28 || fade > 0.65 ? theme.starCore : theme.starRay;
+          const glowLvl = flash > 0.15 ? 2 : 1;
+
+          // Vertical spire ray (upward & subtle downward)
+          if (r <= Math.round(rayReach * 0.72)) {
+            forcePlot(cx, cy - r, r === rayReach ? "." : "|", col, glowLvl);
+          }
+          // Horizontal rays
+          const hDist = Math.round(r * 1.45);
+          forcePlot(cx - hDist, cy, r === rayReach ? "." : "-", col, glowLvl);
+          forcePlot(cx + hDist, cy, r === rayReach ? "." : "-", col, glowLvl);
+
+          // Diagonal burst rays during flash & peak pulse
+          if (flash > 0.08 || (pulse > 0.55 && r <= 3)) {
+            const dX = Math.round(r * 1.25);
+            const dY = Math.round(r * 0.65);
+            if (dY >= 1) {
+              forcePlot(cx - dX, cy - dY, r === rayReach ? "." : "\\", col, glowLvl);
+              forcePlot(cx + dX, cy - dY, r === rayReach ? "." : "/", col, glowLvl);
+              if (flash > 0.20) {
+                forcePlot(cx - dX, cy + dY, r === rayReach ? "." : "/", col, glowLvl);
+                forcePlot(cx + dX, cy + dY, r === rayReach ? "." : "\\", col, glowLvl);
               }
             }
           }
         }
 
-        return points;
-      }
-
-      // =========================================================================
-      // 4. SNOW SYSTEM (Dynamic Snow Density)
-      // =========================================================================
-      const snowFlakes = [];
-      const snowChars = ["*", ".", ".", "'"];
-
-      function createFlake(randomY = true) {
-        return {
-          x: Math.random() * (WIDTH - 1),
-          y: randomY ? Math.random() * (HEIGHT - 1) : 0,
-          speed: 0.18 + Math.random() * 0.27,
-          drift: Math.random() * Math.PI * 2,
-          char: snowChars[Math.floor(Math.random() * snowChars.length)],
-          foreground: Math.random() < 0.28,
-        };
-      }
-
-      function syncSnowCount(targetCount) {
-        while (snowFlakes.length < targetCount) {
-          snowFlakes.push(createFlake(true));
-        }
-        if (snowFlakes.length > targetCount) {
-          snowFlakes.length = targetCount;
-        }
-      }
-
-      function updateSnow(tick, dtScale) {
-        for (let i = 0; i < snowFlakes.length; i++) {
-          const flake = snowFlakes[i];
-          flake.y += flake.speed * dtScale;
-          flake.x += Math.sin(tick * 0.08 + flake.drift) * 0.18 * dtScale;
-          if (flake.y >= HEIGHT) {
-            flake.y = 0;
-            flake.x = Math.random() * (WIDTH - 1);
-          }
-          if (flake.x < 0) flake.x += WIDTH;
-          if (flake.x >= WIDTH) flake.x -= WIDTH;
-        }
-      }
-
-      // =========================================================================
-      // 5. 3D PROJECTION & RENDERING PIPELINE
-      // =========================================================================
-      function project(x, y, z) {
-        const depth = z + CAM_Z;
-        if (depth <= 0.1) return null;
-        const scale = FOV / depth;
-        const sx = Math.floor(WIDTH / 2 + x * scale * ASPECT);
-        const sy = Math.floor(HEIGHT * 0.49 + y * scale);
-        return { sx, sy, depth };
-      }
-
-      function drawGlowingStar(charBuf, colorBuf, zBuf, tick, theme) {
-        const proj = project(0.0, -1.20, 0.0);
-        if (!proj) return;
-        const { sx: cx, sy: cy, depth } = proj;
-        const pulse = (Math.sin(tick * 0.35) + 1.0) / 2.0;
-
-        function plot(dx, dy, ch, col) {
-          const sx = cx + dx;
-          const sy = cy + dy;
-          if (sx >= 0 && sx < WIDTH && sy >= 0 && sy < HEIGHT) {
-            charBuf[sy][sx] = ch;
-            colorBuf[sy][sx] = col;
-            zBuf[sy][sx] = depth - 1.0;
-          }
-        }
-
-        // Outer pulsing rays
-        if (pulse > 0.35) {
-          const glowCol = pulse > 0.7 ? theme.starGlow : theme.starRay;
-          plot(-2, 0, "-", glowCol);
-          plot(2, 0, "-", glowCol);
-          plot(0, -1, "|", glowCol);
-          plot(0, 1, "|", glowCol);
-        }
-
-        if (pulse > 0.65) {
-          plot(-2, -1, "\\", theme.starRay);
-          plot(2, -1, "/", theme.starRay);
-          plot(-2, 1, "/", theme.starRay);
-          plot(2, 1, "\\", theme.starRay);
-          plot(-3, 0, ".", "rgba(253, 224, 71, 0.45)");
-          plot(3, 0, ".", "rgba(253, 224, 71, 0.45)");
-        }
-
-        // Inner star body & bright core
-        plot(-1, 0, "+", theme.starGlow);
-        plot(1, 0, "+", theme.starGlow);
-        plot(0, 0, "*", pulse > 0.55 ? theme.starCore : theme.starGlow);
-      }
-
-      function escapeHtml(ch) {
-        if (ch === "&") return "&amp;";
-        if (ch === "<") return "&lt;";
-        if (ch === ">") return "&gt;";
-        return ch;
-      }
-
-      function buildBannerHtml(tick, greetingProgress, theme) {
-        const text = "~*~  Merry Christmas 2026  ~*~";
-        const visibleLen = Math.floor(text.length * greetingProgress);
-        const revealed = text.slice(0, visibleLen);
-
-        // Twinkling 38-char border
-        const borderWidth = 38;
-        let borderHtml = "";
-        for (let i = 0; i < borderWidth; i++) {
-          if (i % 2 === 0) {
-            const phase = (i + Math.floor(tick / 3)) % 4;
-            const col = phase === 0 ? theme.bannerAccent : i % 4 === 0 ? theme.bannerA : theme.bannerB;
-            borderHtml += `<span style="color:${col};text-shadow:0 0 6px ${col}66">*</span>`;
-          } else {
-            borderHtml += " ";
-          }
-        }
-
-        // Festive colored typewriter greeting
-        let msgHtml = "";
-        for (let i = 0; i < revealed.length; i++) {
-          const ch = revealed[i];
-          if (ch === " ") {
-            msgHtml += " ";
-            continue;
-          }
-          let col;
-          if (ch === "~" || ch === "*" || /\d/.test(ch)) {
-            col = theme.bannerAccent;
-          } else if (i % 2 === 0) {
-            col = theme.bannerA;
-          } else {
-            col = theme.bannerB;
-          }
-          msgHtml += `<span style="color:${col};font-weight:700;text-shadow:0 0 8px ${col}66">${escapeHtml(ch)}</span>`;
-        }
-
-        // Pad right side of revealed text so centered alignment doesn't jitter while typing
-        const remainingSpaces = " ".repeat(Math.max(0, text.length - revealed.length));
-        const padBorder = " ".repeat(Math.floor((WIDTH - borderWidth) / 2));
-        const padMsg = " ".repeat(Math.floor((WIDTH - text.length) / 2));
-
-        return [
-          `${padBorder}${borderHtml}`,
-          `${padMsg}${msgHtml}${remainingSpaces}`,
-          `${padBorder}${borderHtml}`,
+        // 2. Multi-row sculpted golden ASCII star topper (matching reference density)
+        const starRows = [
+          { dy: -2, str: "  *  " },
+          { dy: -1, str: " ### " },
+          { dy:  0, str: "*#@@@#*" },
+          { dy:  1, str: " ##### " },
+          { dy:  2, str: " ## ## " },
         ];
+
+        for (let i = 0; i < starRows.length; i++) {
+          const rowDef = starRows[i];
+          const text = rowDef.str;
+          const half = Math.floor(text.length / 2);
+          for (let j = 0; j < text.length; j++) {
+            const ch = text[j];
+            if (ch === " ") continue;
+            // During early 0.25s ignition, reveal from center outward
+            const distFromCenter = Math.abs(j - half) + Math.abs(rowDef.dy);
+            if (settle < 1 && distFromCenter > settle * 5) continue;
+
+            let col = theme.starOuter;
+            let glowLvl = 1;
+            if (ch === "@" || flash > 0.45) {
+              col = theme.starCore;
+              glowLvl = 2;
+            } else if (ch === "#" && (Math.abs(rowDef.dy) <= 1 || pulse > 0.5)) {
+              col = theme.starMid;
+              glowLvl = 2;
+            } else if (ch === "*") {
+              col = pulse > 0.45 ? theme.starCore : theme.starRay;
+              glowLvl = 2;
+            }
+            forcePlot(cx + (j - half), cy + rowDef.dy, ch, col, glowLvl);
+          }
+        }
       }
 
       // =========================================================================
-      // 6. STATE, UI CONTROLS & ANIMATION LOOP
+      // 7. FINALE BANNER: "M E R R Y   C H R I S T M A S   2 0 2 6" (t = 6.4s+)
       // =========================================================================
-      const treePoints = buildTreeGeometry();
+      function drawFinaleBanner(animTime, theme) {
+        if (animTime < T_MSG_START) return;
+
+        const elapsed = animTime - T_MSG_START;
+        const shownCount = Math.min(MESSAGE_TEXT.length, Math.floor(elapsed * 14));
+        if (shownCount <= 0) return;
+
+        const startCol = Math.floor((COLS - MESSAGE_TEXT.length) / 2);
+        const padLeft = Math.max(0, startCol - 4);
+        const padRight = Math.min(COLS - 1, startCol + MESSAGE_TEXT.length + 3);
+
+        // Clear dark horizontal strip behind the greeting (1 row above & below)
+        for (let r = MESSAGE_ROW - 1; r <= MESSAGE_ROW + 1; r++) {
+          if (r < 0 || r >= ROWS) continue;
+          for (let c = padLeft; c <= padRight; c++) {
+            const idx = r * COLS + c;
+            charBuf[idx] = " ";
+            colorBuf[idx] = "";
+            glowBuf[idx] = 0;
+            zBuf[idx] = -998;
+          }
+        }
+
+        // Draw crisp spaced ASCII characters with gentle festive shimmer
+        const waveShift = animTime * 2.4;
+        for (let i = 0; i < shownCount; i++) {
+          const ch = MESSAGE_TEXT[i];
+          if (ch === " ") continue;
+
+          const col = startCol + i;
+          let color = theme.bannerMain;
+          if (i >= MESSAGE_TEXT.length - 7) {
+            // "2 0 2 6" highlighted in festive gold/accent
+            color = theme.bannerYear;
+          } else {
+            const shimmer = Math.sin(waveShift - i * 0.25);
+            if (shimmer > 0.65) {
+              color = theme.bannerMain;
+            } else if (i % 4 === 0) {
+              color = theme.bannerAltA;
+            } else if (i % 4 === 2) {
+              color = theme.bannerAltB;
+            } else {
+              color = theme.bannerMain;
+            }
+          }
+          forcePlot(col, MESSAGE_ROW, ch, color, 1);
+        }
+
+        // Subtle blinking terminal cursor while still typing
+        if (shownCount < MESSAGE_TEXT.length && Math.floor(animTime * 8) % 2 === 0) {
+          forcePlot(startCol + shownCount, MESSAGE_ROW, "_", theme.bannerYear, 1);
+        }
+      }
+
+      // =========================================================================
+      // 8. SUBTLE TERMINAL TELEMETRY OVERLAY (Corner Readouts)
+      // =========================================================================
+      function drawTelemetry(animTime, angle, fps, visibleOrnaments, totalChars) {
+        const deg = (((angle * 180) / Math.PI) % 360 + 360) % 360;
+        const timeStr = `t ${animTime.toFixed(2)}s`;
+        const rotStr = `rotation ${deg.toFixed(1)}°  lights ${visibleOrnaments}  chars ${totalChars.toLocaleString()}`;
+        const fpsStr = `${Math.round(fps)} fps`;
+
+        // Top-right timer
+        const trStart = COLS - timeStr.length - 1;
+        for (let i = 0; i < timeStr.length; i++) {
+          forcePlot(trStart + i, 0, timeStr[i], "#71717a", 0);
+        }
+
+        // Bottom-left telemetry
+        for (let i = 0; i < rotStr.length; i++) {
+          forcePlot(1 + i, ROWS - 1, rotStr[i], "#52525b", 0);
+        }
+
+        // Bottom-right FPS
+        const brStart = COLS - fpsStr.length - 1;
+        for (let i = 0; i < fpsStr.length; i++) {
+          forcePlot(brStart + i, ROWS - 1, fpsStr[i], "#71717a", 0);
+        }
+      }
+
+      // =========================================================================
+      // 9. STATE, FRAME COMPOSITOR & ANIMATION LOOP
+      // =========================================================================
+      const scene = buildSceneGeometry();
+      const ambientHorizon = buildAmbientHorizon();
 
       const state = {
-        spinSpeed: 1.0,
-        isPaused: false,
-        snowDensity: 60,
+        spinSpeed: 0.9,
+        snowDensity: 95,
         themeKey: "classic",
-        angle: 0,
-        tick: 0,
-        greetingStartTick: 0,
-        pinGreeting: false,
+        isPaused: false,
+        angle: 0.15,
+        animTime: 0.0,     // Resets to 0 on Replay Animation
+        globalTime: 0.0,   // Never resets (keeps snow flowing smoothly)
+        fps: 60,
         isDragging: false,
         lastDragX: 0,
       };
 
       syncSnowCount(state.snowDensity);
 
-      // DOM elements
-      const screenEl = document.getElementById("ascii-screen");
-      const wrapperEl = document.getElementById("viewport-wrapper");
-      const spinSlider = document.getElementById("spin-slider");
-      const spinValue = document.getElementById("spin-value");
-      const snowSlider = document.getElementById("snow-slider");
-      const snowValue = document.getElementById("snow-value");
-      const themeSelect = document.getElementById("theme-select");
-      const playPauseBtn = document.getElementById("play-pause-btn");
-      const replayGreetingBtn = document.getElementById("replay-greeting-btn");
-      const pinGreetingCheckbox = document.getElementById("pin-greeting-checkbox");
-      const statusBadge = document.getElementById("status-badge");
-
-      // Automatically compute exact font size so 76 monospace chars never wrap on any viewport
-      function fitTerminalFont() {
-        const availableWidth = wrapperEl.clientWidth - 20;
-        // Measure ratio of 10 monospace characters at 10px
-        const probe = document.createElement("span");
-        probe.className = "terminal-font";
-        probe.style.fontSize = "10px";
-        probe.style.visibility = "hidden";
-        probe.style.position = "absolute";
-        probe.textContent = "M".repeat(WIDTH);
-        document.body.appendChild(probe);
-        const widthAt10px = probe.getBoundingClientRect().width;
-        document.body.removeChild(probe);
-
-        if (widthAt10px > 0) {
-          const idealSize = (availableWidth / widthAt10px) * 10;
-          const clampedSize = Math.max(7.2, Math.min(15.5, idealSize));
-          screenEl.style.fontSize = `${clampedSize.toFixed(2)}px`;
-        }
-      }
-
-      window.addEventListener("resize", fitTerminalFont);
-      fitTerminalFont();
-
-      // Pre-allocate reusable frame buffers
-      const charBuf = Array.from({ length: HEIGHT }, () => new Array(WIDTH).fill(" "));
-      const colorBuf = Array.from({ length: HEIGHT }, () => new Array(WIDTH).fill(""));
-      const zBuf = Array.from({ length: HEIGHT }, () => new Array(WIDTH).fill(Infinity));
-
       function renderFrame() {
         const theme = THEMES[state.themeKey] || THEMES.classic;
+        const animTime = state.animTime;
 
-        // Clear buffers
-        for (let y = 0; y < HEIGHT; y++) {
-          charBuf[y].fill(" ");
-          colorBuf[y].fill("");
-          zBuf[y].fill(Infinity);
+        // Clear frame buffers
+        zBuf.fill(Infinity);
+        glowBuf.fill(0);
+        for (let i = 0; i < GRID_SIZE; i++) {
+          charBuf[i] = " ";
+          colorBuf[i] = "";
+        }
+
+        // 0. Subtle snowy ground horizon texture (pure terminal depth)
+        for (let i = 0; i < ambientHorizon.length; i++) {
+          const d = ambientHorizon[i];
+          charBuf[d.idx] = d.char;
+          colorBuf[d.idx] = `rgba(148, 163, 184, ${d.alpha.toFixed(2)})`;
+        }
+
+        // 1. Background snow layer (behind tree)
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const f = snowFlakes[i];
+          if (!f.foreground) {
+            const c = Math.floor(f.x);
+            const r = Math.floor(f.y);
+            if (c >= 0 && c < COLS && r >= 0 && r < ROWS) {
+              const idx = r * COLS + c;
+              charBuf[idx] = f.char;
+              colorBuf[idx] = `rgba(203, 213, 225, ${f.brightness.toFixed(2)})`;
+            }
+          }
         }
 
         const cosA = Math.cos(state.angle);
         const sinA = Math.sin(state.angle);
 
-        // 1. Background snow (behind tree)
-        for (let i = 0; i < snowFlakes.length; i++) {
-          const flake = snowFlakes[i];
-          if (!flake.foreground) {
-            const sx = Math.floor(flake.x);
-            const sy = Math.floor(flake.y);
-            if (sx >= 0 && sx < WIDTH && sy >= 0 && sy < HEIGHT) {
-              charBuf[sy][sx] = flake.char;
-              colorBuf[sy][sx] = "rgba(226, 232, 240, 0.35)";
-            }
-          }
-        }
+        // Phase 1 growth frontier (0.0 at bottom -> 1.0 at apex by t = 3.4s)
+        const growthFrac = smoothstep(0.0, T_GROW_END, animTime);
+        const isGrowing = animTime < T_GROW_END;
 
-        // 2. Rotate & project all 3D tree, ornament, trunk, and gift points
-        for (let i = 0; i < treePoints.length; i++) {
-          const p = treePoints[i];
+        // 2. Render 3D Trunk
+        const trunkPts = scene.trunkPoints;
+        for (let i = 0; i < trunkPts.length; i++) {
+          const p = trunkPts[i];
+          if (p.growNorm > growthFrac) continue;
           const xr = p.x * cosA - p.z * sinA;
           const zr = p.x * sinA + p.z * cosA;
-
           const proj = project(xr, p.y, zr);
           if (!proj) continue;
-          const { sx, sy, depth } = proj;
-          if (sx < 0 || sx >= WIDTH || sy < 0 || sy >= HEIGHT) continue;
-
-          if (depth < zBuf[sy][sx]) {
-            zBuf[sy][sx] = depth;
-            let char = p.char;
-            let color = "";
-
-            if (p.type === "foliage") {
-              if (zr < -0.25) {
-                color = theme.foliageBright;
-              } else if (zr < 0.25) {
-                color = theme.foliageMid;
-              } else {
-                color = theme.foliageDark;
-              }
-            } else if (p.type === "ornament") {
-              const twinkle = Math.sin(state.tick * 0.4 + p.phase);
-              if (twinkle > 0.78) {
-                color = "#ffffff";
-                char = "*";
-              } else {
-                color = theme.ornaments[p.colorIndex % theme.ornaments.length];
-              }
-            } else if (p.type === "garland") {
-              const shimmer = Math.sin(state.tick * 0.3 + p.phase);
-              color = shimmer > 0.8 ? theme.garlandShimmer : theme.garland;
-            } else if (p.type === "trunk") {
-              color = zr < 0 ? theme.trunkFront : theme.trunkBack;
-            } else if (p.type === "gift") {
-              const [boxCol, ribCol] = theme.gifts[p.styleIdx];
-              color = p.isRibbon ? ribCol : boxCol;
-            }
-
-            charBuf[sy][sx] = char;
-            colorBuf[sy][sx] = color;
-          }
+          const col = zr > 0 ? theme.trunkFront : theme.trunkBack;
+          plotCell(proj.col, proj.row, proj.depth, p.char, col, 0);
         }
 
-        // 3. Glowing star at apex
-        drawGlowingStar(charBuf, colorBuf, zBuf, state.tick, theme);
+        // 3. Render ~4,520 3D Pine Foliage Points (Bottom-Up Growth + Z-Buffered Depth Shading)
+        const foliagePts = scene.foliagePoints;
+        const foliagePal = theme.foliage;
+        const palMax = foliagePal.length - 1;
 
-        // 4. Foreground snow (drifting in front of tree)
-        for (let i = 0; i < snowFlakes.length; i++) {
-          const flake = snowFlakes[i];
-          if (flake.foreground) {
-            const sx = Math.floor(flake.x);
-            const sy = Math.floor(flake.y);
-            if (sx >= 0 && sx < WIDTH && sy >= 0 && sy < HEIGHT) {
-              charBuf[sy][sx] = flake.char;
-              colorBuf[sy][sx] = "#f8fafc";
-            }
+        for (let i = 0; i < foliagePts.length; i++) {
+          const p = foliagePts[i];
+          if (p.growNorm > growthFrac) continue;
+
+          const xr = p.x * cosA - p.z * sinA;
+          const zr = p.x * sinA + p.z * cosA;
+          const proj = project(xr, p.y, zr);
+          if (!proj) continue;
+
+          // Leading-edge emerald sparkle as tiers grow upward
+          let col;
+          let glow = 0;
+          if (isGrowing && growthFrac - p.growNorm < 0.045) {
+            col = theme.growEdge;
+            glow = 1;
+          } else {
+            // Smooth 3D depth shading: front (+z) bright emerald/lime -> back (-z) deep dark green
+            const depthNorm = clamp((zr + 1.08) / 2.16, 0, 1);
+            const shade = clamp(depthNorm * 0.78 + p.rNorm * 0.28 - 0.06, 0, 1);
+            const shadeIdx = Math.min(palMax, Math.floor(shade * foliagePal.length));
+            col = foliagePal[shadeIdx];
           }
+
+          plotCell(proj.col, proj.row, proj.depth, p.char, col, glow);
         }
 
-        // 5. Convert grid into compact run-length colored HTML spans
-        const outputLines = new Array(TOTAL_ROWS);
-        for (let y = 0; y < HEIGHT; y++) {
-          let rowHtml = "";
-          let currentCol = "";
-          let runChars = "";
+        // 4. Phase 2: 3D Gift Boxes Around Base (t >= 3.4s)
+        if (animTime >= T_DECOR_START) {
+          const giftPts = scene.giftPoints;
+          for (let i = 0; i < giftPts.length; i++) {
+            const p = giftPts[i];
+            if (animTime < p.revealT) continue;
 
-          for (let x = 0; x < WIDTH; x++) {
-            const col = colorBuf[y][x];
-            const ch = escapeHtml(charBuf[y][x]);
+            // Smooth pop-up scale animation as each gift box appears
+            const pop = smoothstep(p.revealT, p.revealT + 0.42, animTime);
+            const curY = p.baseY + p.localY * pop;
 
-            if (col === currentCol) {
-              runChars += ch;
+            const xr = p.x * cosA - p.z * sinA;
+            const zr = p.x * sinA + p.z * cosA;
+            const proj = project(xr, curY, zr);
+            if (!proj) continue;
+
+            let col;
+            if (p.side === "left") {
+              if (p.isRibbon) {
+                col = theme.giftLeftRibbon;
+              } else {
+                const depthBoost = zr > 0 ? 1 : 0;
+                const sIdx = clamp(Math.min(p.shadeIdx, 2) + depthBoost, 0, 3);
+                col = theme.giftLeftBox[sIdx];
+              }
             } else {
-              if (runChars.length > 0) {
-                rowHtml += currentCol
-                  ? `<span style="color:${currentCol}">${runChars}</span>`
-                  : runChars;
+              if (p.isRibbon) {
+                col = theme.giftRightRibbon;
+              } else {
+                const depthBoost = zr > 0 ? 1 : 0;
+                const sIdx = clamp(Math.min(p.shadeIdx, 2) + depthBoost, 0, 3);
+                col = theme.giftRightBox[sIdx];
               }
-              currentCol = col;
-              runChars = ch;
+            }
+
+            plotCell(proj.col, proj.row, proj.depth, p.char, col, p.isRibbon ? 1 : 0);
+          }
+
+          // 5. Phase 2: Golden Spiraling Garland
+          const garlandPts = scene.garlandPoints;
+          for (let i = 0; i < garlandPts.length; i++) {
+            const p = garlandPts[i];
+            if (animTime < p.revealT) continue;
+
+            const xr = p.x * cosA - p.z * sinA;
+            const zr = p.x * sinA + p.z * cosA;
+            const proj = project(xr, p.y, zr);
+            if (!proj) continue;
+
+            const shimmer = Math.sin(animTime * 4.2 + p.phase);
+            const bright = shimmer > 0.72;
+            const col = bright ? theme.garlandBright : theme.garland;
+            plotCell(proj.col, proj.row, proj.depth - 0.03, p.char, col, bright ? 1 : 0);
+          }
+        }
+
+        // 6. Phase 2: ~192 Twinkling Multicolored Ornaments
+        let visibleOrnaments = 0;
+        if (animTime >= T_DECOR_START) {
+          const ornamentPts = scene.ornamentPoints;
+          const ornPal = theme.ornaments;
+          for (let i = 0; i < ornamentPts.length; i++) {
+            const p = ornamentPts[i];
+            if (animTime < p.revealT) continue;
+            visibleOrnaments++;
+
+            const xr = p.x * cosA - p.z * sinA;
+            const zr = p.x * sinA + p.z * cosA;
+            const proj = project(xr, p.y, zr);
+            if (!proj) continue;
+
+            const twinkle = Math.sin(animTime * p.speed + p.phase);
+            const isSpark = twinkle > 0.80;
+            const col = isSpark ? "#ffffff" : ornPal[p.colorIdx % ornPal.length];
+            const ch = isSpark ? "*" : p.char;
+            plotCell(proj.col, proj.row, proj.depth - 0.05, ch, col, isSpark ? 2 : 1);
+          }
+        }
+
+        // 7. Phase 3: Glowing Multi-Row Star & Flash Burst (t >= 5.4s)
+        drawStarTopper(animTime, theme);
+
+        // 8. Foreground Snow Layer (drifting cleanly in front of the tree)
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const f = snowFlakes[i];
+          if (f.foreground) {
+            const c = Math.floor(f.x);
+            const r = Math.floor(f.y);
+            if (c >= 0 && c < COLS && r >= 0 && r < ROWS) {
+              const idx = r * COLS + c;
+              charBuf[idx] = f.char;
+              colorBuf[idx] = `rgba(255, 255, 255, ${f.brightness.toFixed(2)})`;
+              glowBuf[idx] = 0;
             }
           }
-          if (runChars.length > 0) {
-            rowHtml += currentCol
-              ? `<span style="color:${currentCol}">${runChars}</span>`
-              : runChars;
+        }
+
+        // 9. Phase 4: Finale Greeting Banner (t >= 6.4s)
+        drawFinaleBanner(animTime, theme);
+
+        // 10. Subtle Corner Terminal Readouts
+        drawTelemetry(animTime, state.angle, state.fps, visibleOrnaments, scene.totalPoints);
+
+        // =======================================================================
+        // FAST CANVAS 2D TEXT FLUSH (Color-Run Batched for Locked 60 FPS)
+        // =======================================================================
+        ctx.save();
+        ctx.scale(layout.dpr, layout.dpr);
+
+        // Pure black terminal background
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, layout.widthPx, layout.heightPx);
+
+        ctx.font = `600 ${layout.fontSize.toFixed(2)}px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace`;
+        ctx.textBaseline = "top";
+        ctx.textAlign = "left";
+
+        const cellW = layout.cellW;
+        const cellH = layout.cellH;
+
+        let activeShadowBlur = 0;
+        let activeFill = "";
+
+        for (let r = 0; r < ROWS; r++) {
+          const rowOffset = r * COLS;
+          const py = r * cellH;
+          let c = 0;
+
+          while (c < COLS) {
+            const idx = rowOffset + c;
+            const ch = charBuf[idx];
+            if (ch === " ") {
+              c++;
+              continue;
+            }
+
+            const col = colorBuf[idx];
+            const glow = glowBuf[idx];
+            const startC = c;
+            let run = ch;
+            c++;
+
+            // Batch adjacent cells sharing identical color & glow level
+            while (c < COLS) {
+              const nIdx = rowOffset + c;
+              const nCh = charBuf[nIdx];
+              if (nCh === " " || colorBuf[nIdx] !== col || glowBuf[nIdx] !== glow) {
+                break;
+              }
+              run += nCh;
+              c++;
+            }
+
+            const neededBlur = glow === 2 ? 9 : glow === 1 ? 4 : 0;
+            if (neededBlur !== activeShadowBlur) {
+              ctx.shadowBlur = neededBlur;
+              activeShadowBlur = neededBlur;
+            }
+            if (neededBlur > 0) {
+              ctx.shadowColor = col;
+            }
+            if (col !== activeFill) {
+              ctx.fillStyle = col;
+              activeFill = col;
+            }
+
+            ctx.fillText(run, startC * cellW, py);
           }
-          outputLines[y] = rowHtml;
         }
 
-        // 6. Greeting Banner reveal progress
-        let progress = 1.0;
-        if (!state.pinGreeting) {
-          const elapsedTicks = state.tick - state.greetingStartTick;
-          progress = Math.max(0, Math.min(1, elapsedTicks / 48.0));
-        }
-        const bannerLines = buildBannerHtml(state.tick, progress, theme);
-        outputLines[HEIGHT] = bannerLines[0];
-        outputLines[HEIGHT + 1] = bannerLines[1];
-        outputLines[HEIGHT + 2] = bannerLines[2];
-
-        screenEl.innerHTML = outputLines.join("\n");
+        ctx.restore();
       }
 
-      // 60fps requestAnimationFrame normalized to original 20fps simulation cadence
-      let lastTime = performance.now();
+      // Main 60 FPS requestAnimationFrame loop
+      let lastTimestamp = 0;
       function animate(now) {
-        const dtMs = Math.min(100, now - lastTime);
-        lastTime = now;
-        const dtScale = dtMs / 50.0; // 50ms = 1 tick at 20 FPS
+        if (!lastTimestamp) lastTimestamp = now;
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
+        lastTimestamp = now;
+
+        // Smooth FPS tracker
+        state.fps = state.fps * 0.92 + (1 / dt) * 0.08;
 
         if (!state.isPaused) {
-          state.tick += dtScale;
+          state.globalTime += dt;
+          state.animTime += dt;
           if (!state.isDragging) {
-            state.angle += BASE_SPIN_RATE * state.spinSpeed * dtScale;
+            state.angle += BASE_ANGULAR_SPEED * state.spinSpeed * dt;
           }
-          updateSnow(state.tick, dtScale);
+          updateSnow(dt, state.globalTime);
         }
 
         renderFrame();
@@ -881,29 +1228,29 @@
       }
 
       // =========================================================================
-      // 7. INTERACTIVE EVENT LISTENERS
+      // 10. INTERACTIVE CONTROLS & POINTER / TOUCH DRAG-TO-SPIN
       // =========================================================================
-      function updateStatusBadge() {
-        const effectivelyPaused = state.isPaused || Math.abs(state.spinSpeed) < 0.01;
-        if (state.isPaused) {
-          statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-amber-400">PAUSED</span>`;
-        } else if (effectivelyPaused) {
-          statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span><span class="text-sky-400">HOLD</span>`;
-        } else {
-          statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-400">LIVE</span>`;
-        }
-      }
+      const spinSlider = document.getElementById("spin-slider");
+      const spinValue = document.getElementById("spin-value");
+      const snowSlider = document.getElementById("snow-slider");
+      const snowValue = document.getElementById("snow-value");
+      const themeSelect = document.getElementById("theme-select");
+      const pauseBtn = document.getElementById("pause-btn");
+      const replayBtn = document.getElementById("replay-btn");
 
       spinSlider.addEventListener("input", (e) => {
         state.spinSpeed = parseFloat(e.target.value);
-        const formatted = (state.spinSpeed > 0 ? "+" : "") + state.spinSpeed.toFixed(1) + "x";
-        spinValue.textContent = Math.abs(state.spinSpeed) < 0.05 ? "0.0x (Stop)" : formatted;
-        updateStatusBadge();
+        if (Math.abs(state.spinSpeed) < 0.05) {
+          state.spinSpeed = 0;
+          spinValue.textContent = "0.0x";
+        } else {
+          spinValue.textContent = `${state.spinSpeed > 0 ? "+" : ""}${state.spinSpeed.toFixed(1)}x`;
+        }
       });
 
       snowSlider.addEventListener("input", (e) => {
         state.snowDensity = parseInt(e.target.value, 10);
-        snowValue.textContent = `${state.snowDensity} flake${state.snowDensity === 1 ? "" : "s"}`;
+        snowValue.textContent = String(state.snowDensity);
         syncSnowCount(state.snowDensity);
       });
 
@@ -911,59 +1258,75 @@
         state.themeKey = e.target.value;
       });
 
-      playPauseBtn.addEventListener("click", () => {
+      pauseBtn.addEventListener("click", () => {
         state.isPaused = !state.isPaused;
-        playPauseBtn.textContent = state.isPaused ? "Resume" : "Pause";
-        playPauseBtn.className = state.isPaused
-          ? "px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all active:scale-95 cursor-pointer"
-          : "px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer";
-        updateStatusBadge();
+        pauseBtn.textContent = state.isPaused ? "Resume" : "Pause";
+        pauseBtn.className = state.isPaused
+          ? "px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+          : "px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer";
       });
 
-      replayGreetingBtn.addEventListener("click", () => {
-        state.pinGreeting = false;
-        pinGreetingCheckbox.checked = false;
-        state.greetingStartTick = state.tick;
+      replayBtn.addEventListener("click", () => {
+        // Restart growth & decoration timeline from t = 0 while snow continues falling
+        state.animTime = 0.0;
+        if (state.isPaused) {
+          state.isPaused = false;
+          pauseBtn.textContent = "Pause";
+          pauseBtn.className =
+            "px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer";
+        }
       });
 
-      pinGreetingCheckbox.addEventListener("change", (e) => {
-        state.pinGreeting = e.target.checked;
-      });
-
-      // Mouse & touch drag rotation directly on the terminal screen
-      function startDrag(clientX) {
+      // Click-and-drag (mouse) & touch-swipe directly on the canvas to spin manually
+      function beginDrag(clientX) {
         state.isDragging = true;
         state.lastDragX = clientX;
       }
 
       function moveDrag(clientX) {
         if (!state.isDragging) return;
-        const deltaX = clientX - state.lastDragX;
+        const dx = clientX - state.lastDragX;
         state.lastDragX = clientX;
-        state.angle += deltaX * 0.012;
+        state.angle += dx * 0.011;
       }
 
       function endDrag() {
         state.isDragging = false;
       }
 
-      wrapperEl.addEventListener("mousedown", (e) => startDrag(e.clientX));
+      canvas.addEventListener("mousedown", (e) => beginDrag(e.clientX));
       window.addEventListener("mousemove", (e) => moveDrag(e.clientX));
       window.addEventListener("mouseup", endDrag);
 
-      wrapperEl.addEventListener("touchstart", (e) => {
-        if (e.touches.length > 0) startDrag(e.touches[0].clientX);
-      }, { passive: true });
-      window.addEventListener("touchmove", (e) => {
-        if (e.touches.length > 0) moveDrag(e.touches[0].clientX);
-      }, { passive: true });
+      canvas.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches.length > 0) beginDrag(e.touches[0].clientX);
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          if (state.isDragging && e.touches.length > 0) {
+            moveDrag(e.touches[0].clientX);
+          }
+        },
+        { passive: true }
+      );
       window.addEventListener("touchend", endDrag);
+      window.addEventListener("touchcancel", endDrag);
 
-      // Kick off animation loop on window load
-      window.addEventListener("load", () => {
-        fitTerminalFont();
+      window.addEventListener("resize", resizeCanvas);
+
+      // Initialize layout and start animation once fonts & window load
+      window.onload = function () {
+        resizeCanvas();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(resizeCanvas).catch(() => {});
+        }
         requestAnimationFrame(animate);
-      });
+      };
     })();
   </script>
 </body>
