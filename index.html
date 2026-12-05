@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Animated ASCII Christmas Tree — 2026 Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --term-bg: #090d16;
+      --term-border: #1e293b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(234, 179, 8, 0.06) 0%, transparent 45%);
+      color: #e2e8f0;
+    }
+
+    .terminal-font {
+      font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-ligatures: none;
+    }
+
+    /* Subtle CRT scanline & vignette overlay */
+    .crt-overlay {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      height: 16px;
+      width: 16px;
+      border-radius: 999px;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #34d399;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      height: 16px;
+      width: 16px;
+      border-radius: 999px;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 selection:bg-emerald-500/30">
+
+  <main class="w-full max-w-4xl flex flex-col gap-4">
+    <!-- Retro-Modern Terminal Window -->
+    <section class="rounded-2xl border border-slate-800 bg-[#090d16] shadow-2xl shadow-black/80 overflow-hidden">
+      <!-- Terminal Title Bar -->
+      <header class="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800/90">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-500/90 inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-400/90 inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500/90 inline-block"></span>
+          <span class="ml-2 text-xs sm:text-sm font-medium text-slate-400 terminal-font truncate">
+            python3 christmas_tree.py --3d --zbuffer
+          </span>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-400 terminal-font">
+          <span id="status-badge" class="inline-flex items-center gap-1.5 text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>LIVE</span>
+          </span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span class="hidden sm:inline">76×29 ASCII</span>
+        </div>
+      </header>
+
+      <!-- Terminal Viewport Container (Auto-scales font size to prevent line wrapping) -->
+      <div id="viewport-wrapper" class="relative w-full bg-[#090d16] flex items-center justify-center py-3 sm:py-4 px-2 overflow-hidden">
+        <pre
+          id="ascii-screen"
+          aria-label="3D Animated ASCII Christmas Tree"
+          class="terminal-font select-none leading-[1.16] tracking-normal whitespace-pre text-center m-0"
+          style="font-size: 14px;"
+        ></pre>
+        <div class="crt-overlay pointer-events-none absolute inset-0"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Controls Panel -->
+    <section class="rounded-2xl border border-slate-800/90 bg-slate-900/75 backdrop-blur-md p-4 sm:p-5 shadow-xl">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-center">
+
+        <!-- Spin Speed Control -->
+        <div class="md:col-span-4 flex flex-col gap-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+          <div class="flex items-center justify-between text-xs font-medium">
+            <label for="spin-slider" class="text-slate-300 flex items-center gap-1.5">
+              <span>Spin Speed</span>
+            </label>
+            <span id="spin-value" class="terminal-font text-emerald-400 font-semibold">1.0x</span>
+          </div>
+          <div class="flex items-center gap-2.5 mt-1">
+            <input
+              id="spin-slider"
+              type="range"
+              min="-3.0"
+              max="3.0"
+              step="0.1"
+              value="1.0"
+              class="w-full"
+            />
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-500 terminal-font px-0.5">
+            <span>-3x</span>
+            <span>0 (Stop)</span>
+            <span>+3x</span>
+          </div>
+        </div>
+
+        <!-- Snow Density Control -->
+        <div class="md:col-span-4 flex flex-col gap-1.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+          <div class="flex items-center justify-between text-xs font-medium">
+            <label for="snow-slider" class="text-slate-300">Snow Density</label>
+            <span id="snow-value" class="terminal-font text-sky-400 font-semibold">60 flakes</span>
+          </div>
+          <div class="flex items-center gap-2.5 mt-1">
+            <input
+              id="snow-slider"
+              type="range"
+              min="0"
+              max="150"
+              step="5"
+              value="60"
+              class="w-full"
+            />
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-500 terminal-font px-0.5">
+            <span>Clear</span>
+            <span>Flurry</span>
+            <span>Blizzard</span>
+          </div>
+        </div>
+
+        <!-- Color Theme & Action Buttons -->
+        <div class="md:col-span-4 flex flex-col gap-2.5">
+          <div class="flex flex-col gap-1">
+            <label for="theme-select" class="text-xs font-medium text-slate-300">Tree Color Theme</label>
+            <select
+              id="theme-select"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700/90 text-slate-200 text-xs sm:text-sm px-3 py-2 focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+            >
+              <option value="classic">Classic Pine (Emerald &amp; Gold)</option>
+              <option value="frosted">Frosted Winter (Icy Cyan &amp; Blue)</option>
+              <option value="birch">Snowy Birch (Crisp White &amp; Silver)</option>
+              <option value="royal">Royal Gold (Warm Amber &amp; Ruby)</option>
+              <option value="cyber">Cyber Neon (Electric Magenta &amp; Cyan)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="play-pause-btn"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+            >
+              Pause
+            </button>
+            <button
+              id="replay-greeting-btn"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+            >
+              Replay Greeting
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Hint & Pin Greeting Toggle -->
+      <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span>Tip: Drag directly left/right on the terminal screen to manually spin the 3D tree.</span>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-300">
+          <input id="pin-greeting-checkbox" type="checkbox" class="rounded accent-emerald-500 w-3.5 h-3.5 cursor-pointer" />
+          <span>Keep greeting pinned</span>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. CANVAS & 3D PROJECTION CONSTANTS (Faithful to Python Engine)
+      // =========================================================================
+      const WIDTH = 76;
+      const HEIGHT = 26;
+      const BANNER_ROWS = 3;
+      const TOTAL_ROWS = HEIGHT + BANNER_ROWS;
+
+      const CAM_Z = 4.4;
+      const FOV = 31.0;
+      const ASPECT = 2.0; // Compensates for monospace glyph height-to-width ratio
+      const BASE_SPIN_RATE = 0.065; // Radians per 20fps tick
+
+      // =========================================================================
+      // 2. COLOR THEMES & PALETTES
+      // =========================================================================
+      const THEMES = {
+        classic: {
+          foliageBright: "#4ade80",
+          foliageMid: "#22c55e",
+          foliageDark: "#15803d",
+          garland: "#facc15",
+          garlandShimmer: "#ffffff",
+          ornaments: ["#f87171", "#facc15", "#22d3ee", "#e879f9", "#60a5fa"],
+          trunkFront: "#d97706",
+          trunkBack: "#78350f",
+          starCore: "#ffffff",
+          starGlow: "#facc15",
+          starRay: "#fde047",
+          bannerA: "#f87171",
+          bannerB: "#4ade80",
+          bannerAccent: "#facc15",
+          gifts: [
+            ["#ef4444", "#facc15"],
+            ["#3b82f6", "#f8fafc"],
+            ["#d946ef", "#fde047"],
+            ["#06b6d4", "#f87171"],
+          ],
+        },
+        frosted: {
+          foliageBright: "#67e8f9",
+          foliageMid: "#22d3ee",
+          foliageDark: "#0284c7",
+          garland: "#e0f2fe",
+          garlandShimmer: "#ffffff",
+          ornaments: ["#38bdf8", "#818cf8", "#f472b6", "#e0f2fe", "#2dd4bf"],
+          trunkFront: "#94a3b8",
+          trunkBack: "#475569",
+          starCore: "#ffffff",
+          starGlow: "#7dd3fc",
+          starRay: "#bae6fd",
+          bannerA: "#38bdf8",
+          bannerB: "#e0f2fe",
+          bannerAccent: "#818cf8",
+          gifts: [
+            ["#0284c7", "#e0f2fe"],
+            ["#6366f1", "#7dd3fc"],
+            ["#0ea5e9", "#f472b6"],
+            ["#38bdf8", "#ffffff"],
+          ],
+        },
+        birch: {
+          foliageBright: "#ffffff",
+          foliageMid: "#cbd5e1",
+          foliageDark: "#64748b",
+          garland: "#fbbf24",
+          garlandShimmer: "#ffffff",
+          ornaments: ["#fb7185", "#fbbf24", "#38bdf8", "#a78bfa", "#34d399"],
+          trunkFront: "#e2e8f0",
+          trunkBack: "#64748b",
+          starCore: "#ffffff",
+          starGlow: "#fde047",
+          starRay: "#fef08a",
+          bannerA: "#f8fafc",
+          bannerB: "#94a3b8",
+          bannerAccent: "#fbbf24",
+          gifts: [
+            ["#e2e8f0", "#ef4444"],
+            ["#94a3b8", "#fbbf24"],
+            ["#cbd5e1", "#38bdf8"],
+            ["#f8fafc", "#10b981"],
+          ],
+        },
+        royal: {
+          foliageBright: "#fde047",
+          foliageMid: "#eab308",
+          foliageDark: "#a16207",
+          garland: "#fb7185",
+          garlandShimmer: "#ffffff",
+          ornaments: ["#f43f5e", "#ffffff", "#38bdf8", "#fb923c", "#a855f7"],
+          trunkFront: "#b45309",
+          trunkBack: "#451a03",
+          starCore: "#ffffff",
+          starGlow: "#fb7185",
+          starRay: "#fda4af",
+          bannerA: "#fbbf24",
+          bannerB: "#fb7185",
+          bannerAccent: "#ffffff",
+          gifts: [
+            ["#e11d48", "#fde047"],
+            ["#d97706", "#ffffff"],
+            ["#9333ea", "#fde047"],
+            ["#be123c", "#38bdf8"],
+          ],
+        },
+        cyber: {
+          foliageBright: "#f472b6",
+          foliageMid: "#c084fc",
+          foliageDark: "#6b21a8",
+          garland: "#22d3ee",
+          garlandShimmer: "#ffffff",
+          ornaments: ["#22d3ee", "#facc15", "#4ade80", "#fb7185", "#38bdf8"],
+          trunkFront: "#38bdf8",
+          trunkBack: "#1e3a8a",
+          starCore: "#ffffff",
+          starGlow: "#22d3ee",
+          starRay: "#67e8f9",
+          bannerA: "#f472b6",
+          bannerB: "#22d3ee",
+          bannerAccent: "#facc15",
+          gifts: [
+            ["#db2777", "#22d3ee"],
+            ["#7c3aed", "#facc15"],
+            ["#0891b2", "#f472b6"],
+            ["#4f46e5", "#4ade80"],
+          ],
+        },
+      };
+
+      // Deterministic PRNG (Mulberry32) so tree geometry matches cleanly every load
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // =========================================================================
+      // 3. BUILD 3D TREE GEOMETRY (Foliage, Garland, Ornaments, Trunk, Gifts)
+      // =========================================================================
+      function buildTreeGeometry() {
+        const rng = createRng(2026);
+        const points = [];
+        const layers = 5;
+        const TAU = Math.PI * 2;
+
+        // 1. Layered pine foliage (tiered 3D cone with golden-angle spiral)
+        const foliageChars = ["*", "^", "&", "%", "+"];
+        for (let i = 0; i < 740; i++) {
+          const t = i / 740.0;
+          const y = -1.05 + t * 1.80;
+          const tierPos = (t * layers) % 1.0;
+          const baseR = 0.08 + t * 0.92;
+          const tierFlare = 0.72 + 0.34 * tierPos;
+          const maxR = baseR * tierFlare;
+
+          const angle = i * 2.39996 + (rng() * 0.3 - 0.15);
+          const r = maxR * (0.82 + rng() * 0.18);
+
+          points.push({
+            type: "foliage",
+            x: r * Math.cos(angle),
+            y: y,
+            z: r * Math.sin(angle),
+            char: foliageChars[Math.floor(rng() * foliageChars.length)],
+            phase: rng() * TAU,
+          });
+        }
+
+        // 2. Spiraling golden garland ribbon (4.5 wraps)
+        const garlandSteps = 155;
+        for (let i = 0; i < garlandSteps; i++) {
+          const t = i / garlandSteps;
+          const y = -0.92 + t * 1.62;
+          const tierPos = (t * layers) % 1.0;
+          const r = (0.08 + t * 0.92) * (0.72 + 0.34 * tierPos) + 0.042;
+          const angle = t * TAU * 4.5;
+
+          points.push({
+            type: "garland",
+            x: r * Math.cos(angle),
+            y: y,
+            z: r * Math.sin(angle),
+            char: "~",
+            phase: i * 0.2,
+          });
+        }
+
+        // 3. 42 Twinkling ornaments on outer branches
+        const ornamentChars = ["o", "O", "@"];
+        for (let i = 0; i < 42; i++) {
+          const t = 0.12 + (i / 42.0) * 0.84;
+          const y = -1.05 + t * 1.80;
+          const tierPos = (t * layers) % 1.0;
+          const r = (0.08 + t * 0.92) * (0.72 + 0.34 * tierPos) + 0.052;
+          const angle = i * 1.75 + (rng() * 0.4 - 0.2);
+
+          points.push({
+            type: "ornament",
+            x: r * Math.cos(angle),
+            y: y,
+            z: r * Math.sin(angle),
+            char: ornamentChars[Math.floor(rng() * ornamentChars.length)],
+            colorIndex: i % 5,
+            phase: rng() * TAU,
+          });
+        }
+
+        // 4. Cylindrical tree trunk
+        for (let yStep = 0; yStep < 10; yStep++) {
+          const y = 0.74 + (yStep / 9.0) * 0.38;
+          for (let aStep = 0; aStep < 18; aStep++) {
+            const angle = (aStep / 18.0) * TAU;
+            const r = 0.16;
+            points.push({
+              type: "trunk",
+              x: r * Math.cos(angle),
+              y: y,
+              z: r * Math.sin(angle),
+              char: "|",
+              phase: 0,
+            });
+          }
+        }
+
+        // 5. Four 3D gift boxes around the base with ribbons
+        const giftSpecs = [
+          [0.55, 0.35, 0.26, 0.22, 0.26, 0],
+          [-0.58, 0.28, 0.24, 0.26, 0.24, 1],
+          [0.28, -0.58, 0.28, 0.20, 0.24, 2],
+          [-0.32, -0.55, 0.22, 0.24, 0.22, 3],
+        ];
+        const floorY = 1.15;
+
+        for (const [gx, gz, w, h, d, styleIdx] of giftSpecs) {
+          const steps = 6;
+          for (let uI = 0; uI <= steps; uI++) {
+            const u = uI / steps - 0.5;
+            for (let vI = 0; vI <= steps; vI++) {
+              const v = vI / steps - 0.5;
+              const isRibU = Math.abs(u) < 0.12;
+              const isRibV = Math.abs(v) < 0.12;
+
+              // Top face
+              points.push({
+                type: "gift",
+                x: gx + u * w,
+                y: floorY - h,
+                z: gz + v * d,
+                char: isRibU && isRibV ? "+" : isRibV ? "-" : isRibU ? "|" : "#",
+                isRibbon: isRibU || isRibV,
+                styleIdx: styleIdx,
+              });
+
+              // Front & back faces
+              for (const side of [-0.5, 0.5]) {
+                points.push({
+                  type: "gift",
+                  x: gx + u * w,
+                  y: floorY - (v + 0.5) * h,
+                  z: gz + side * d,
+                  char: isRibU && isRibV ? "+" : isRibU ? "|" : isRibV ? "-" : "#",
+                  isRibbon: isRibU || isRibV,
+                  styleIdx: styleIdx,
+                });
+              }
+
+              // Left & right faces
+              for (const side of [-0.5, 0.5]) {
+                points.push({
+                  type: "gift",
+                  x: gx + side * w,
+                  y: floorY - (v + 0.5) * h,
+                  z: gz + u * d,
+                  char: isRibU && isRibV ? "+" : isRibU ? "|" : isRibV ? "-" : "#",
+                  isRibbon: isRibU || isRibV,
+                  styleIdx: styleIdx,
+                });
+              }
+            }
+          }
+        }
+
+        return points;
+      }
+
+      // =========================================================================
+      // 4. SNOW SYSTEM (Dynamic Snow Density)
+      // =========================================================================
+      const snowFlakes = [];
+      const snowChars = ["*", ".", ".", "'"];
+
+      function createFlake(randomY = true) {
+        return {
+          x: Math.random() * (WIDTH - 1),
+          y: randomY ? Math.random() * (HEIGHT - 1) : 0,
+          speed: 0.18 + Math.random() * 0.27,
+          drift: Math.random() * Math.PI * 2,
+          char: snowChars[Math.floor(Math.random() * snowChars.length)],
+          foreground: Math.random() < 0.28,
+        };
+      }
+
+      function syncSnowCount(targetCount) {
+        while (snowFlakes.length < targetCount) {
+          snowFlakes.push(createFlake(true));
+        }
+        if (snowFlakes.length > targetCount) {
+          snowFlakes.length = targetCount;
+        }
+      }
+
+      function updateSnow(tick, dtScale) {
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const flake = snowFlakes[i];
+          flake.y += flake.speed * dtScale;
+          flake.x += Math.sin(tick * 0.08 + flake.drift) * 0.18 * dtScale;
+          if (flake.y >= HEIGHT) {
+            flake.y = 0;
+            flake.x = Math.random() * (WIDTH - 1);
+          }
+          if (flake.x < 0) flake.x += WIDTH;
+          if (flake.x >= WIDTH) flake.x -= WIDTH;
+        }
+      }
+
+      // =========================================================================
+      // 5. 3D PROJECTION & RENDERING PIPELINE
+      // =========================================================================
+      function project(x, y, z) {
+        const depth = z + CAM_Z;
+        if (depth <= 0.1) return null;
+        const scale = FOV / depth;
+        const sx = Math.floor(WIDTH / 2 + x * scale * ASPECT);
+        const sy = Math.floor(HEIGHT * 0.49 + y * scale);
+        return { sx, sy, depth };
+      }
+
+      function drawGlowingStar(charBuf, colorBuf, zBuf, tick, theme) {
+        const proj = project(0.0, -1.20, 0.0);
+        if (!proj) return;
+        const { sx: cx, sy: cy, depth } = proj;
+        const pulse = (Math.sin(tick * 0.35) + 1.0) / 2.0;
+
+        function plot(dx, dy, ch, col) {
+          const sx = cx + dx;
+          const sy = cy + dy;
+          if (sx >= 0 && sx < WIDTH && sy >= 0 && sy < HEIGHT) {
+            charBuf[sy][sx] = ch;
+            colorBuf[sy][sx] = col;
+            zBuf[sy][sx] = depth - 1.0;
+          }
+        }
+
+        // Outer pulsing rays
+        if (pulse > 0.35) {
+          const glowCol = pulse > 0.7 ? theme.starGlow : theme.starRay;
+          plot(-2, 0, "-", glowCol);
+          plot(2, 0, "-", glowCol);
+          plot(0, -1, "|", glowCol);
+          plot(0, 1, "|", glowCol);
+        }
+
+        if (pulse > 0.65) {
+          plot(-2, -1, "\\", theme.starRay);
+          plot(2, -1, "/", theme.starRay);
+          plot(-2, 1, "/", theme.starRay);
+          plot(2, 1, "\\", theme.starRay);
+          plot(-3, 0, ".", "rgba(253, 224, 71, 0.45)");
+          plot(3, 0, ".", "rgba(253, 224, 71, 0.45)");
+        }
+
+        // Inner star body & bright core
+        plot(-1, 0, "+", theme.starGlow);
+        plot(1, 0, "+", theme.starGlow);
+        plot(0, 0, "*", pulse > 0.55 ? theme.starCore : theme.starGlow);
+      }
+
+      function escapeHtml(ch) {
+        if (ch === "&") return "&amp;";
+        if (ch === "<") return "&lt;";
+        if (ch === ">") return "&gt;";
+        return ch;
+      }
+
+      function buildBannerHtml(tick, greetingProgress, theme) {
+        const text = "~*~  Merry Christmas 2026  ~*~";
+        const visibleLen = Math.floor(text.length * greetingProgress);
+        const revealed = text.slice(0, visibleLen);
+
+        // Twinkling 38-char border
+        const borderWidth = 38;
+        let borderHtml = "";
+        for (let i = 0; i < borderWidth; i++) {
+          if (i % 2 === 0) {
+            const phase = (i + Math.floor(tick / 3)) % 4;
+            const col = phase === 0 ? theme.bannerAccent : i % 4 === 0 ? theme.bannerA : theme.bannerB;
+            borderHtml += `<span style="color:${col};text-shadow:0 0 6px ${col}66">*</span>`;
+          } else {
+            borderHtml += " ";
+          }
+        }
+
+        // Festive colored typewriter greeting
+        let msgHtml = "";
+        for (let i = 0; i < revealed.length; i++) {
+          const ch = revealed[i];
+          if (ch === " ") {
+            msgHtml += " ";
+            continue;
+          }
+          let col;
+          if (ch === "~" || ch === "*" || /\d/.test(ch)) {
+            col = theme.bannerAccent;
+          } else if (i % 2 === 0) {
+            col = theme.bannerA;
+          } else {
+            col = theme.bannerB;
+          }
+          msgHtml += `<span style="color:${col};font-weight:700;text-shadow:0 0 8px ${col}66">${escapeHtml(ch)}</span>`;
+        }
+
+        // Pad right side of revealed text so centered alignment doesn't jitter while typing
+        const remainingSpaces = " ".repeat(Math.max(0, text.length - revealed.length));
+        const padBorder = " ".repeat(Math.floor((WIDTH - borderWidth) / 2));
+        const padMsg = " ".repeat(Math.floor((WIDTH - text.length) / 2));
+
+        return [
+          `${padBorder}${borderHtml}`,
+          `${padMsg}${msgHtml}${remainingSpaces}`,
+          `${padBorder}${borderHtml}`,
+        ];
+      }
+
+      // =========================================================================
+      // 6. STATE, UI CONTROLS & ANIMATION LOOP
+      // =========================================================================
+      const treePoints = buildTreeGeometry();
+
+      const state = {
+        spinSpeed: 1.0,
+        isPaused: false,
+        snowDensity: 60,
+        themeKey: "classic",
+        angle: 0,
+        tick: 0,
+        greetingStartTick: 0,
+        pinGreeting: false,
+        isDragging: false,
+        lastDragX: 0,
+      };
+
+      syncSnowCount(state.snowDensity);
+
+      // DOM elements
+      const screenEl = document.getElementById("ascii-screen");
+      const wrapperEl = document.getElementById("viewport-wrapper");
+      const spinSlider = document.getElementById("spin-slider");
+      const spinValue = document.getElementById("spin-value");
+      const snowSlider = document.getElementById("snow-slider");
+      const snowValue = document.getElementById("snow-value");
+      const themeSelect = document.getElementById("theme-select");
+      const playPauseBtn = document.getElementById("play-pause-btn");
+      const replayGreetingBtn = document.getElementById("replay-greeting-btn");
+      const pinGreetingCheckbox = document.getElementById("pin-greeting-checkbox");
+      const statusBadge = document.getElementById("status-badge");
+
+      // Automatically compute exact font size so 76 monospace chars never wrap on any viewport
+      function fitTerminalFont() {
+        const availableWidth = wrapperEl.clientWidth - 20;
+        // Measure ratio of 10 monospace characters at 10px
+        const probe = document.createElement("span");
+        probe.className = "terminal-font";
+        probe.style.fontSize = "10px";
+        probe.style.visibility = "hidden";
+        probe.style.position = "absolute";
+        probe.textContent = "M".repeat(WIDTH);
+        document.body.appendChild(probe);
+        const widthAt10px = probe.getBoundingClientRect().width;
+        document.body.removeChild(probe);
+
+        if (widthAt10px > 0) {
+          const idealSize = (availableWidth / widthAt10px) * 10;
+          const clampedSize = Math.max(7.2, Math.min(15.5, idealSize));
+          screenEl.style.fontSize = `${clampedSize.toFixed(2)}px`;
+        }
+      }
+
+      window.addEventListener("resize", fitTerminalFont);
+      fitTerminalFont();
+
+      // Pre-allocate reusable frame buffers
+      const charBuf = Array.from({ length: HEIGHT }, () => new Array(WIDTH).fill(" "));
+      const colorBuf = Array.from({ length: HEIGHT }, () => new Array(WIDTH).fill(""));
+      const zBuf = Array.from({ length: HEIGHT }, () => new Array(WIDTH).fill(Infinity));
+
+      function renderFrame() {
+        const theme = THEMES[state.themeKey] || THEMES.classic;
+
+        // Clear buffers
+        for (let y = 0; y < HEIGHT; y++) {
+          charBuf[y].fill(" ");
+          colorBuf[y].fill("");
+          zBuf[y].fill(Infinity);
+        }
+
+        const cosA = Math.cos(state.angle);
+        const sinA = Math.sin(state.angle);
+
+        // 1. Background snow (behind tree)
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const flake = snowFlakes[i];
+          if (!flake.foreground) {
+            const sx = Math.floor(flake.x);
+            const sy = Math.floor(flake.y);
+            if (sx >= 0 && sx < WIDTH && sy >= 0 && sy < HEIGHT) {
+              charBuf[sy][sx] = flake.char;
+              colorBuf[sy][sx] = "rgba(226, 232, 240, 0.35)";
+            }
+          }
+        }
+
+        // 2. Rotate & project all 3D tree, ornament, trunk, and gift points
+        for (let i = 0; i < treePoints.length; i++) {
+          const p = treePoints[i];
+          const xr = p.x * cosA - p.z * sinA;
+          const zr = p.x * sinA + p.z * cosA;
+
+          const proj = project(xr, p.y, zr);
+          if (!proj) continue;
+          const { sx, sy, depth } = proj;
+          if (sx < 0 || sx >= WIDTH || sy < 0 || sy >= HEIGHT) continue;
+
+          if (depth < zBuf[sy][sx]) {
+            zBuf[sy][sx] = depth;
+            let char = p.char;
+            let color = "";
+
+            if (p.type === "foliage") {
+              if (zr < -0.25) {
+                color = theme.foliageBright;
+              } else if (zr < 0.25) {
+                color = theme.foliageMid;
+              } else {
+                color = theme.foliageDark;
+              }
+            } else if (p.type === "ornament") {
+              const twinkle = Math.sin(state.tick * 0.4 + p.phase);
+              if (twinkle > 0.78) {
+                color = "#ffffff";
+                char = "*";
+              } else {
+                color = theme.ornaments[p.colorIndex % theme.ornaments.length];
+              }
+            } else if (p.type === "garland") {
+              const shimmer = Math.sin(state.tick * 0.3 + p.phase);
+              color = shimmer > 0.8 ? theme.garlandShimmer : theme.garland;
+            } else if (p.type === "trunk") {
+              color = zr < 0 ? theme.trunkFront : theme.trunkBack;
+            } else if (p.type === "gift") {
+              const [boxCol, ribCol] = theme.gifts[p.styleIdx];
+              color = p.isRibbon ? ribCol : boxCol;
+            }
+
+            charBuf[sy][sx] = char;
+            colorBuf[sy][sx] = color;
+          }
+        }
+
+        // 3. Glowing star at apex
+        drawGlowingStar(charBuf, colorBuf, zBuf, state.tick, theme);
+
+        // 4. Foreground snow (drifting in front of tree)
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const flake = snowFlakes[i];
+          if (flake.foreground) {
+            const sx = Math.floor(flake.x);
+            const sy = Math.floor(flake.y);
+            if (sx >= 0 && sx < WIDTH && sy >= 0 && sy < HEIGHT) {
+              charBuf[sy][sx] = flake.char;
+              colorBuf[sy][sx] = "#f8fafc";
+            }
+          }
+        }
+
+        // 5. Convert grid into compact run-length colored HTML spans
+        const outputLines = new Array(TOTAL_ROWS);
+        for (let y = 0; y < HEIGHT; y++) {
+          let rowHtml = "";
+          let currentCol = "";
+          let runChars = "";
+
+          for (let x = 0; x < WIDTH; x++) {
+            const col = colorBuf[y][x];
+            const ch = escapeHtml(charBuf[y][x]);
+
+            if (col === currentCol) {
+              runChars += ch;
+            } else {
+              if (runChars.length > 0) {
+                rowHtml += currentCol
+                  ? `<span style="color:${currentCol}">${runChars}</span>`
+                  : runChars;
+              }
+              currentCol = col;
+              runChars = ch;
+            }
+          }
+          if (runChars.length > 0) {
+            rowHtml += currentCol
+              ? `<span style="color:${currentCol}">${runChars}</span>`
+              : runChars;
+          }
+          outputLines[y] = rowHtml;
+        }
+
+        // 6. Greeting Banner reveal progress
+        let progress = 1.0;
+        if (!state.pinGreeting) {
+          const elapsedTicks = state.tick - state.greetingStartTick;
+          progress = Math.max(0, Math.min(1, elapsedTicks / 48.0));
+        }
+        const bannerLines = buildBannerHtml(state.tick, progress, theme);
+        outputLines[HEIGHT] = bannerLines[0];
+        outputLines[HEIGHT + 1] = bannerLines[1];
+        outputLines[HEIGHT + 2] = bannerLines[2];
+
+        screenEl.innerHTML = outputLines.join("\n");
+      }
+
+      // 60fps requestAnimationFrame normalized to original 20fps simulation cadence
+      let lastTime = performance.now();
+      function animate(now) {
+        const dtMs = Math.min(100, now - lastTime);
+        lastTime = now;
+        const dtScale = dtMs / 50.0; // 50ms = 1 tick at 20 FPS
+
+        if (!state.isPaused) {
+          state.tick += dtScale;
+          if (!state.isDragging) {
+            state.angle += BASE_SPIN_RATE * state.spinSpeed * dtScale;
+          }
+          updateSnow(state.tick, dtScale);
+        }
+
+        renderFrame();
+        requestAnimationFrame(animate);
+      }
+
+      // =========================================================================
+      // 7. INTERACTIVE EVENT LISTENERS
+      // =========================================================================
+      function updateStatusBadge() {
+        const effectivelyPaused = state.isPaused || Math.abs(state.spinSpeed) < 0.01;
+        if (state.isPaused) {
+          statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-amber-400">PAUSED</span>`;
+        } else if (effectivelyPaused) {
+          statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span><span class="text-sky-400">HOLD</span>`;
+        } else {
+          statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-400">LIVE</span>`;
+        }
+      }
+
+      spinSlider.addEventListener("input", (e) => {
+        state.spinSpeed = parseFloat(e.target.value);
+        const formatted = (state.spinSpeed > 0 ? "+" : "") + state.spinSpeed.toFixed(1) + "x";
+        spinValue.textContent = Math.abs(state.spinSpeed) < 0.05 ? "0.0x (Stop)" : formatted;
+        updateStatusBadge();
+      });
+
+      snowSlider.addEventListener("input", (e) => {
+        state.snowDensity = parseInt(e.target.value, 10);
+        snowValue.textContent = `${state.snowDensity} flake${state.snowDensity === 1 ? "" : "s"}`;
+        syncSnowCount(state.snowDensity);
+      });
+
+      themeSelect.addEventListener("change", (e) => {
+        state.themeKey = e.target.value;
+      });
+
+      playPauseBtn.addEventListener("click", () => {
+        state.isPaused = !state.isPaused;
+        playPauseBtn.textContent = state.isPaused ? "Resume" : "Pause";
+        playPauseBtn.className = state.isPaused
+          ? "px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+          : "px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all active:scale-95 cursor-pointer";
+        updateStatusBadge();
+      });
+
+      replayGreetingBtn.addEventListener("click", () => {
+        state.pinGreeting = false;
+        pinGreetingCheckbox.checked = false;
+        state.greetingStartTick = state.tick;
+      });
+
+      pinGreetingCheckbox.addEventListener("change", (e) => {
+        state.pinGreeting = e.target.checked;
+      });
+
+      // Mouse & touch drag rotation directly on the terminal screen
+      function startDrag(clientX) {
+        state.isDragging = true;
+        state.lastDragX = clientX;
+      }
+
+      function moveDrag(clientX) {
+        if (!state.isDragging) return;
+        const deltaX = clientX - state.lastDragX;
+        state.lastDragX = clientX;
+        state.angle += deltaX * 0.012;
+      }
+
+      function endDrag() {
+        state.isDragging = false;
+      }
+
+      wrapperEl.addEventListener("mousedown", (e) => startDrag(e.clientX));
+      window.addEventListener("mousemove", (e) => moveDrag(e.clientX));
+      window.addEventListener("mouseup", endDrag);
+
+      wrapperEl.addEventListener("touchstart", (e) => {
+        if (e.touches.length > 0) startDrag(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 0) moveDrag(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener("touchend", endDrag);
+
+      // Kick off animation loop on window load
+      window.addEventListener("load", () => {
+        fitTerminalFont();
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
